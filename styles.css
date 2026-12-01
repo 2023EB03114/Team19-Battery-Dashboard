@@ -9,3 +9,24 @@ fieldset,.fields>div,.workspace>*{min-width:0}
 .mast .university{display:flex;align-items:center;gap:10px}.university img{border-radius:50%;flex:none}.mast .student{font-weight:500;letter-spacing:normal}.evidence-plot{width:100%;max-width:850px;height:auto}.panel caption{text-align:left;font-weight:700;padding:10px 0}.table-wrap+p,.table-wrap+details{margin-top:14px}
 
 .resource-grid{margin-bottom:24px}.resource-list{padding-inline-start:20px;margin:12px 0 0}.resource-list li+li{margin-top:12px}
+
+
+/* Shared header and navigation on every dashboard page. */
+.site-header{padding-block:18px 12px}
+.header-title{display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;margin-bottom:14px}
+.header-title img{border-radius:50%;flex:none}
+.header-title p{margin:0;color:#fff;font-size:clamp(1rem,1.85vw,1.35rem);font-weight:750;line-height:1.3}
+.header-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.header-nav a{display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px 5px;text-align:center;border:2px solid transparent;border-radius:8px;background:var(--nav-bg);color:#fff;text-decoration:none;font-size:.875rem;font-weight:700;line-height:1.2}
+.header-nav a:hover{text-decoration:underline;text-underline-offset:3px}
+.header-nav a[aria-current=page]{border-color:#fff;text-decoration:underline;text-underline-offset:3px}
+.header-nav a:focus-visible{outline-color:#ffdf8e}
+.nav-dashboard{--nav-bg:#126044}
+.nav-electrical{--nav-bg:#1e4b91}
+.nav-models{--nav-bg:#633c94}
+.nav-graphs{--nav-bg:#965017}
+.nav-evidence{--nav-bg:#8f3155}
+.nav-resources{--nav-bg:#176575}
+.header-credit{margin:10px 0 0;text-align:center;color:#cde5e1;font-size:.82rem}
+@media(max-width:760px){.header-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:380px){.header-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
