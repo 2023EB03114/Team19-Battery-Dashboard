@@ -12,6 +12,7 @@ fieldset,.fields>div,.workspace>*{min-width:0}
 
 
 /* Shared header and navigation on every dashboard page. */
+
 .site-header{padding-block:18px 12px}
 .header-title{display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;margin-bottom:14px}
 .header-title img{border-radius:50%;flex:none}
@@ -30,3 +31,12 @@ fieldset,.fields>div,.workspace>*{min-width:0}
 .header-credit{margin:10px 0 0;text-align:center;color:#cde5e1;font-size:.82rem}
 @media(max-width:760px){.header-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:380px){.header-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.site-header .header-title{display:grid;grid-template-columns:44px minmax(0,1fr) 44px}
+.site-header .header-title p{font-size:clamp(1rem,1.55vw,1.15rem)}
+@media(min-width:1000px){
+.site-header .header-title p{white-space:nowrap}
+}
+@media(max-width:600px){
+.site-header .header-title{display:flex;flex-direction:column}
+}
