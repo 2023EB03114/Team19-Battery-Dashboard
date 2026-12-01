@@ -40,3 +40,14 @@ fieldset,.fields>div,.workspace>*{min-width:0}
 @media(max-width:600px){
 .site-header .header-title{display:flex;flex-direction:column}
 }
+
+/* Seven destinations share one row on desktop and wrap on smaller screens. */
+.site-header .header-nav{grid-template-columns:repeat(7,minmax(0,1fr))}
+.nav-contact{--nav-bg:#4b5368}
+.contact-options{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:24px}
+.contact-options .panel{text-align:center}
+.contact-options img{display:block;width:min(100%,200px);height:auto;margin:12px auto}
+.contact-options p{margin-bottom:0}
+@media(max-width:880px){.site-header .header-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:540px){.contact-options{grid-template-columns:1fr}}
+@media(max-width:380px){.site-header .header-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
