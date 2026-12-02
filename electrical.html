@@ -19,8 +19,81 @@
 <path d="M346 76h37m-8-7 8 7-8 7" stroke="#126d87"/>
 </g><circle cx="322" cy="76" r="4" fill="#174d49"/><circle cx="322" cy="193" r="4" fill="#174d49"/>
 <g fill="#18383e" font-size="15" font-weight="650"><text x="30" y="42">Simplified cell</text><text x="146" y="123">Internal resistance</text><text x="111" y="161">Ideal source (OCV)</text><text x="333" y="56">Discharge I</text><text x="447" y="138">Load</text><text x="296" y="103">+</text><text x="296" y="183">−</text><text x="271" y="145">V terminal</text></g></svg>
-<figcaption>Conceptual circuit for discharge. In the simple series-resistance model, V<sub>terminal</sub> ≈ OCV − I × R<sub>internal</sub>. The dashboard takes average and minimum terminal voltages as inputs. <a href="https://www.ti.com/lit/ml/slyp819/slyp819.pdf#page=4">Texas Instruments equivalent circuit reference</a></figcaption></figure></section>
-<section class="panel"><h2>Technical notes</h2><details><summary>Voltage, current, resistance and power</summary><div><p><strong>Voltage (V)</strong> is the electrical potential difference between terminals. The average voltage represents the measurement interval. Minimum voltage is its lowest reading. The dashboard uses their difference as a voltage-sag feature.</p><p><strong>Current (A)</strong> is the rate of charge flow. The form expects a positive discharge-current magnitude. <strong>Internal resistance (Ω)</strong> is used with current to estimate the resistive voltage drop, I × R. That drop and the observed average-to-minimum voltage difference are separate features.</p><p><strong>Load power (W)</strong> is the rate of energy use. For a DC load at one operating point, P = V × I. Check that voltage, current and power refer to the same side of the system when making a comparison.</p></div></details><details><summary>Capacity, energy, state of charge and state of health</summary><div><p><strong>Capacity (Ah)</strong> measures charge delivered over a discharge. For steady current, Ah = A × hours. <strong>Energy (Wh)</strong> measures work delivered. A useful approximation is Wh ≈ Ah × representative voltage. If voltage and current vary, energy depends on their product over time.</p><p><strong>State of charge (SOC)</strong> estimates how full the battery is at a given moment. <strong>State of health (SOH)</strong> here is predicted usable capacity divided by rated capacity, × 100. Charging changes SOC immediately. The capstone’s SOH calculation compares capacity against a rating. <a href="https://www.ti.com/lit/an/sluaar3/sluaar3.pdf" target="_blank" rel="noopener noreferrer">Texas Instruments battery gauging reference</a></p></div></details><details><summary>Cycle count, C-rate and temperature</summary><div><p>Cycle count represents usage history. A count is meaningful only when the dataset’s definition of a cycle is known. C-rate normalises discharge current by rated capacity. For example, 1 A divided by 2 Ah is approximately 0.5 C.</p><p>Temperature (°C) is taken from the supplied observation. The dashboard derives a temperature-deviation feature from the absolute difference from 25 °C. That reference is part of the model encoding.</p></div></details><details><summary>Backup time and the Monitor calculation</summary><div><p class="formula">M4 minutes = 60 × predicted capacity (Ah) × average voltage (V) × efficiency ÷ load power (W)</p><p>For the saved Monitor case, 1.6564 Ah × 3.8395 V is about 6.36 Wh before losses and 5.72 Wh after applying 0.90 efficiency. Dividing by 2.2941 W and converting hours to minutes gives about 149.70 minutes. M6 separately estimates 142.48 minutes.</p><p>The formula assumes a representative voltage, load and efficiency over the discharge. A battery cutoff, changing load or different temperature can change the actual duration.</p></div></details><details><summary>Series and parallel battery arrangements</summary><div><div class="diagram-pair">
-<figure><img src="series.svg" alt="Two identical cell symbols in series, with one shared current path and positive to negative between cells"><figcaption>Ideal identical cells in series. Voltages add and nominal Ah stays the same.</figcaption></figure>
-<figure><img src="parallel.svg" alt="Two identical cells in parallel, with positive terminals sharing one rail and negative terminals the other rail"><figcaption>Ideal identical cells in parallel. Nominal voltage stays the same and nominal Ah adds.</figcaption></figure></div><p>These are conceptual diagrams. Pack behaviour depends on cell matching, protection and operating conditions. The dashboard’s cell-level benchmark does not establish prediction accuracy for a battery pack or home inverter.</p></div></details></section>
+<figcaption>Conceptual circuit for discharge. In the simple series-resistance model, V<sub>terminal</sub> ≈ OCV − I × R<sub>internal</sub>. The dashboard takes average and minimum terminal voltages as inputs. <a href="https://www.ti.com/lit/ml/slyp819/slyp819.pdf#page=4" target="_blank" rel="noopener noreferrer">Texas Instruments equivalent circuit reference</a></figcaption></figure></section>
+<section class="panel" id="technical-notes">
+<h2>Electrical terms and equations</h2>
+<p>Expand a topic to see its definition, units, and how the dashboard uses it.</p>
+
+<details open id="voltage">
+<summary>Voltage, open-circuit voltage and voltage sag</summary>
+<div>
+<p><strong>Voltage (V)</strong> is electrical potential difference. One volt is one joule per coulomb. <strong>Terminal voltage</strong> is the voltage across the battery terminals under the stated operating conditions. <strong>Open-circuit voltage (OCV)</strong> is the terminal voltage when no external current is drawn. For SOC estimation, a rested reading is more informative than one taken immediately after the load is removed.</p>
+<p class="formula">V<sub>terminal</sub> ≈ OCV − I × R<sub>internal</sub></p>
+<p>This simplified discharge model treats the cell as a voltage source in series with a resistance. The equation uses positive discharge current. The dashboard accepts <strong>average terminal voltage</strong> over the observation window and <strong>minimum terminal voltage</strong> from that window. It uses the average voltage as the representative voltage in M4.</p>
+<p class="formula">Dashboard voltage-sag feature (V) = max(0, average voltage − minimum voltage)</p>
+<p>This feature summarises the difference between two readings from the observation window. It differs from the voltage change measured immediately after a load step. For a 3.8395 V average and a hypothetical 3.6000 V minimum, the feature is 0.2395 V.</p>
+</div></details>
+
+<details id="current">
+<summary>Discharge current, C-rate and cycle count</summary>
+<div>
+<p><strong>Current (A)</strong> measures how fast charge flows. One ampere is one coulomb per second. The form uses the positive magnitude of current drawn from the battery during discharge.</p>
+<p class="formula">C-rate ≈ discharge current (A) ÷ rated capacity (Ah)</p>
+<p>C-rate expresses current relative to rated capacity. For a 2 Ah cell, a 1 A draw is 0.5 C and a 2 A draw is 1 C. In the ideal constant-current case, 0.5 C corresponds to a two-hour discharge of the rated charge. Actual runtime depends on usable capacity, the load and the discharge cutoff.</p>
+<p><strong>Cycle count</strong> represents prior use. Follow the source dataset’s counting convention. An equivalent full cycle can be defined by cumulative discharge throughput equal to the reference capacity. For example, two discharges each using half that capacity add to one equivalent full cycle under that convention.</p>
+</div></details>
+
+<details id="resistance">
+<summary>Internal resistance, resistive voltage drop and heating</summary>
+<div>
+<p><strong>Internal resistance (Ω)</strong> is an effective measure of the battery’s opposition to current. It varies with the cell, temperature, state of charge and measurement method. The dashboard takes an entered resistance and computes an estimated voltage-drop feature.</p>
+<p class="formula">Resistive voltage drop (V) = I × R<sub>internal</sub><br>Resistive heating power (W) ≈ I² × R<sub>internal</sub></p>
+<p>With a hypothetical current of 0.60 A and a resistance of 0.10 Ω, the drop is 0.06 V and the resistive heating estimate is 0.036 W. The heating equation describes the resistance in the simplified circuit. The dashboard does not use it to predict cell temperature.</p>
+</div></details>
+
+<details id="energy">
+<summary>Load power, charge capacity and delivered energy</summary>
+<div>
+<p><strong>Load power (W)</strong> is energy used per second. For DC electrical quantities measured at the same point and instant, power equals voltage times current. If voltage and current vary together, average their products over time to find average power.</p>
+<p class="formula">P (W) = V (V) × I (A)</p>
+<p><strong>Charge capacity (Ah)</strong> measures the charge a battery can deliver under a stated discharge test. At constant current, it is current multiplied by elapsed hours. Rated capacity is the specified reference under particular test conditions. M5 estimates usable capacity from the model inputs.</p>
+<p class="formula">Q (Ah) = I (A) × t (h) for constant current<br>E (Wh) ≈ Q (Ah) × representative voltage (V)</p>
+<p>With variable current, add up current × interval length for charge and voltage × current × interval length for energy, using hours for the intervals. For a representative 3.8 V and a usable capacity of 1.5 Ah, the approximate energy is 5.7 Wh before any allowance for losses.</p>
+</div></details>
+
+<details id="health">
+<summary>State of charge, state of health and temperature</summary>
+<div>
+<p><strong>State of charge (SOC)</strong> estimates how much charge is left relative to the battery’s available full-charge capacity. Charging changes SOC. <strong>State of health (SOH)</strong> on this dashboard is a capacity-based comparison with rated capacity.</p>
+<p class="formula">Predicted SOH (%) = (predicted usable capacity ÷ rated capacity) × 100</p>
+<p>In the Monitor example, 1.6564 Ah ÷ 2.0000 Ah × 100 gives <strong>82.82%</strong>. A battery can be fully charged and still have reduced SOH because its available full-charge capacity can be below the original rating.</p>
+<p><strong>Temperature (°C)</strong> can affect voltage, resistance and available capacity. The browser model uses the supplied temperature and also derives a deviation from 25 °C. For example, both 15 °C and 35 °C give a deviation of 10 °C. This feature encodes distance from the chosen reference.</p>
+<p class="formula">Temperature deviation feature (°C) = |temperature − 25 °C|</p>
+<p><a href="https://www.ti.com/lit/an/sluaar3/sluaar3.pdf" target="_blank" rel="noopener noreferrer">Texas Instruments battery gauging reference (PDF)</a></p>
+</div></details>
+
+<details open id="backup-time">
+<summary>M4 backup-time equation and the Monitor example</summary>
+<div>
+<p class="formula">Backup time (min) = [predicted capacity (Ah) × representative voltage (V) × efficiency ÷ load power (W)] × 60</p>
+<p>Multiply capacity by voltage to estimate battery energy in Wh. Multiply by the assumed efficiency, a unitless fraction, to estimate usable energy on the load side. Divide by load watts to obtain hours, then multiply by 60 to convert to minutes. If the load is specified on the battery side and no downstream loss is being modelled, applying a second conversion loss would double-count it.</p>
+<ol>
+<li><strong>Energy before losses.</strong> 1.6564 Ah × 3.8395 V ≈ 6.360 Wh.</li>
+<li><strong>Energy after losses.</strong> Applying 0.90 efficiency gives about 5.724 Wh.</li>
+<li><strong>Backup time.</strong> Divide by 2.2941 W and multiply by 60 to get <strong>149.70 min</strong> with calculation precision retained. The separate M6 Random Forest estimates <strong>142.48 min</strong> for the same example.</li>
+</ol>
+<p>With capacity, voltage and efficiency fixed, doubling load power halves the M4 estimate. In a measured discharge, usable capacity and voltage can also change with load. The calculation assumes a representative voltage, a steady or representative load, and a single efficiency. Actual duration depends on the discharge cutoff and operating conditions.</p>
+</div></details>
+
+<details id="arrangements">
+<summary>Series and parallel battery arrangements</summary>
+<div>
+<div class="diagram-pair">
+<figure><img src="series.svg" alt="Two identical cells connected in series"><figcaption>Series. The same current flows through all cells.</figcaption></figure>
+<figure><img src="parallel.svg" alt="Two identical cells connected in parallel"><figcaption>Parallel. Cell terminals share a common voltage.</figcaption></figure>
+</div>
+<p class="formula">Identical cells in series: V<sub>pack</sub> ≈ N × V<sub>cell</sub>, Q<sub>pack</sub> ≈ Q<sub>cell</sub><br>Identical cells in parallel: V<sub>pack</sub> ≈ V<sub>cell</sub>, Q<sub>pack</sub> ≈ N × Q<sub>cell</sub></p>
+<p>For two ideal identical 3.7 V, 2 Ah cells, the nominal result is 7.4 V and 2 Ah in series, or 3.7 V and 4 Ah in parallel. Each arrangement gives roughly 14.8 Wh of nominal energy. Real packs depend on cell matching, voltage limits and protection. These diagrams explain electrical behaviour. The cell-level benchmark does not establish accuracy for battery packs or home inverters.</p>
+</div></details>
+</section>
 </main><footer class="wrap">Team 19 · BITS Pilani · Battery Health Capstone</footer></body></html>
