@@ -11,7 +11,7 @@
 <p class="header-credit"><strong>TEAM 19 · BITS PILANI</strong> · Himanshu Kadia (2023EB03114)</p>
 </div>
 </header>
-<main class="wrap" id="main"><section class="intro"><h1>Battery graphs</h1><p>Compare the four saved examples and explore what the runtime formula predicts as load changes.</p></section>
+<main class="wrap" id="main"><section class="intro"><h1>Battery graphs</h1><p>Compare the four saved examples and explore what the runtime formula predicts as load changes.</p><p><a href="evidence.html#heldout-explorer">Compare predicted and recorded runtimes on held-out records</a></p></section>
 <section class="panel"><h2>Predicted health by example</h2><p>Bars use the established health colours. The scale extends to 130% so the raw output for the New battery example remains visible.</p><div class="chart" id="health-chart"></div></section>
 <section class="panel"><h2>Formula and Random Forest runtime</h2><p>Verified examples at 0.90 efficiency and a 45-minute requirement. The two bars show predicted minutes.</p><div class="legend"><span class="key formula-key">M4 formula</span><span class="key forest-key">M6 Random Forest</span></div><div class="chart" id="runtime-chart"></div></section>
 <section class="panel"><h2>Monitor example under changing load</h2><p>The M4 curve holds capacity, average voltage and efficiency fixed at the saved Monitor values. This sweep illustrates formula sensitivity.</p><div id="curve"></div><label for="load-slider">Explore load (W)</label><input type="range" id="load-slider" min="1" max="8" step=".01" value="2.29"><p><output id="load-result" for="load-slider" aria-live="polite"></output></p><p class="small">The curve is a formula calculation. It does not show measured discharge or rerun the Random Forest.</p></section>

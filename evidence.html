@@ -48,6 +48,12 @@
 </div>
 <p class="small">This is a retrospective check of archived predictions. The counts describe the selected records and do not provide a calibrated probability of success for a new battery.</p>
 </section>
+<figure id="holdout-runtime-comparison" hidden>
+<figcaption><strong>Predicted versus recorded runtime</strong><br>
+M4 blue circles · M6 orange squares. The dashed line marks exact agreement. Points above it overestimate runtime, and points below it underestimate runtime. Both axes use the same scale.</figcaption>
+<canvas id="holdout-comparison-plot" width="460" height="426" style="display:block;width:100%;max-width:460px;height:auto" role="img" aria-label="Predicted versus recorded runtime plot" aria-describedby="holdout-comparison-text"></canvas>
+<p class="small" id="holdout-comparison-text"></p>
+</figure>
 <figure id="holdout-error-figure" hidden>
 <figcaption><strong>Signed runtime error by matching record</strong><br>
 M4 blue circles · M6 orange squares. Values above zero indicate overestimates. The vertical scale adjusts with the filters.</figcaption>

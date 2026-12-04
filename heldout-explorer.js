@@ -58,6 +58,79 @@
     }
   }
 
+  function renderRuntimeComparisonPlot() {
+    const figure = document.getElementById('holdout-runtime-comparison');
+    const canvas = document.getElementById('holdout-comparison-plot');
+    const context = canvas.getContext('2d');
+    figure.hidden = !context || !visibleRows.length;
+    if (figure.hidden) return;
+
+    const left = 78;
+    const top = 22;
+    const size = 344;
+    const bottom = top + size;
+    let maxRuntime = 1;
+    for (const row of visibleRows) {
+      maxRuntime = Math.max(maxRuntime, row[2], row[3], row[4]);
+    }
+    const unit = 10 ** Math.floor(Math.log10(maxRuntime));
+    const axisMax = Math.ceil(maxRuntime * 1.05 / unit * 2) * unit / 2;
+    const x = value => left + size * (value / axisMax);
+    const y = value => bottom - size * (value / axisMax);
+
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.font = '15px system-ui';
+    for (let i = 0; i <= 4; i++) {
+      const value = axisMax * i / 4;
+      context.strokeStyle = '#cbd5e1';
+      context.beginPath();
+      context.moveTo(x(value), top);
+      context.lineTo(x(value), bottom);
+      context.moveTo(left, y(value));
+      context.lineTo(left + size, y(value));
+      context.stroke();
+      context.fillStyle = '#1e293b';
+      context.textAlign = 'center';
+      context.fillText(value.toLocaleString(undefined, {maximumFractionDigits: 2}), x(value), bottom + 20);
+      context.textAlign = 'right';
+      context.fillText(value.toLocaleString(undefined, {maximumFractionDigits: 2}), left - 8, y(value) + 5);
+    }
+    context.strokeStyle = '#334155';
+    context.setLineDash([6, 4]);
+    context.beginPath();
+    context.moveTo(left, bottom);
+    context.lineTo(left + size, top);
+    context.stroke();
+    context.setLineDash([]);
+    context.textAlign = 'center';
+    context.fillText('Recorded runtime (min)', left + size / 2, bottom + 46);
+    context.save();
+    context.translate(18, top + size / 2);
+    context.rotate(-Math.PI / 2);
+    context.fillText('Predicted runtime (min)', 0, 0);
+    context.restore();
+
+    context.globalAlpha = 0.7;
+    for (const row of visibleRows) {
+      context.fillStyle = '#155fad';
+      context.beginPath();
+      context.arc(x(row[2]), y(row[3]), 3, 0, 2 * Math.PI);
+      context.fill();
+      context.strokeStyle = '#b45309';
+      context.strokeRect(x(row[2]) - 4, y(row[4]) - 4, 8, 8);
+    }
+    context.globalAlpha = 1;
+    const summary = document.getElementById('holdout-comparison-text');
+    if (visibleRows.length === 1) {
+      const [id, , actual, m4, m6] = visibleRows[0];
+      summary.textContent = id + ' · Recorded: ' + actual.toFixed(2) + ' min · M4: '
+        + m4.toFixed(2) + ' min · M6: ' + m6.toFixed(2) + ' min.';
+    } else {
+      summary.textContent = visibleRows.length + ' matching records, with two predictions per record. Filter by record ID to isolate a discharge.';
+    }
+  }
+
   function renderErrorPlot() {
     const figure = document.getElementById('holdout-error-figure');
     const canvas = document.getElementById('holdout-error-plot');
@@ -132,6 +205,7 @@
     }
     table.replaceChildren(fragment);
     download.disabled = !visibleRows.length;
+    renderRuntimeComparisonPlot();
     renderErrorPlot();
     renderTargetAudit();
     if (!visibleRows.length) {
