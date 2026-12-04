@@ -3,6 +3,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="theme-color" content="#0e292d">
+<script defer src="capstone-csv.js"></script>
+<script defer src="heldout-explorer.js"></script>
 </head><body><a class="skip" href="#main">Skip to content</a><header class="site-header">
 <div class="wrap">
 <div class="header-title"><img src="bits-pilani.webp" alt="BITS Pilani emblem" width="44" height="44"><p>Explainable Machine Learning Framework for Battery Health Assessment and Dynamic Backup Time Prediction</p></div>
@@ -11,6 +13,21 @@
 </div>
 </header>
 <main class="wrap" id="main"><section class="intro"><h1>Phase 3 evidence</h1><p>Evaluation results are from the Phase 3 Revision 2 archive (thesis Tables 3.6–3.10). Candidate results are from the supplied P3 model export (Supplement S07).</p><nav class="quick" aria-label="Evidence sections"><a href="#capacity">M5 capacity and derived SOH metrics</a><a href="#runtime">Models versus runtime performance metrics</a><a href="#tri">TRI rate-level analysis</a><a href="#explain">Explainability</a><a href="#persistence">Persistence and computational performance</a><a href="#candidates">Candidate predictions from the supplied P3 models</a></nav></section>
+<section id="heldout-explorer" class="panel" aria-labelledby="holdout-title">
+<h2 id="holdout-title">Held-out results explorer</h2>
+<p>Compare recorded backup times with the operational M4 formula and M6 Random Forest across 2,532 Phase 3 holdout records. CSGB is synthetic. NASA, CALCE, and TRI are laboratory datasets.</p>
+<div class="fields">
+<div><label for="holdout-dataset">Dataset</label><select id="holdout-dataset" disabled><option>CSGB</option><option selected>NASA</option><option>CALCE</option><option>TRI</option></select></div>
+<div><label for="holdout-battery">Battery</label><select id="holdout-battery" disabled><option value="">All batteries</option></select></div>
+<div><label for="holdout-record">Find record ID</label><input type="search" id="holdout-record" disabled></div>
+</div>
+<p><button type="button" id="holdout-nasa-case" disabled>Show the thesis NASA example</button>
+<button type="button" id="holdout-download" disabled>Download filtered results (CSV)</button></p>
+<p id="holdout-status" role="status">Loading held-out results…</p>
+<p class="small">Signed error equals predicted minus recorded runtime. The table previews up to 25 matching rows. The download includes every match at full precision.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Held-out runtime predictions">
+<table><thead><tr><th scope="col">Record ID</th><th scope="col">Battery</th><th scope="col">Recorded (min)</th><th scope="col">M4 (min)</th><th scope="col">M6 (min)</th><th scope="col">M4 error (min)</th><th scope="col">M6 error (min)</th></tr></thead><tbody id="holdout-rows"></tbody></table></div>
+</section>
 <section id="capacity" class="panel"><h2>M5 capacity and derived SOH metrics</h2>
 <details open>
 <summary>How to read MAE, RMSE, MAPE, bias and R²</summary>

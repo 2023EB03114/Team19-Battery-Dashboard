@@ -80,7 +80,8 @@ function getModels() {
   });
   return modelsPromise;
 }
-function showResults([capacity, soh, formula, forest], required) {
+function showResults([capacity, soh, formula, forest], values) {
+  const required = values.requirement;
   const band = healthBand(soh);
   badge(el('band'), band);
   el('health-box').className = 'health ' + band;
@@ -96,6 +97,18 @@ function showResults([capacity, soh, formula, forest], required) {
   el('margin').textContent = fixed(Math.abs(margin)) + (margin >= 0 ? ' min of headroom' : ' min short') + ' against the ' + required + ' min requirement.';
   el('note').hidden = soh <= 100;
   el('note').textContent = 'The predicted capacity exceeds the entered rating. Check that the rated capacity matches the battery.';
+  el('calculation-soh').textContent = fixed(capacity, 4) + ' Ah ÷ ' + values.rated_capacity_ah
+    + ' Ah × 100 ≈ ' + fixed(soh) + '%.';
+  el('calculation-formula').textContent = fixed(capacity, 4) + ' Ah × ' + values.avg_voltage_v
+    + ' V × ' + values.efficiency + ' ÷ ' + values.load_power_w + ' W × 60 ≈ ' + fixed(formula) + ' min.';
+  el('calculation-margin').textContent = fixed(lower) + ' min − ' + required
+    + ' min ≈ ' + fixed(margin) + ' min.';
+  el('prediction-download').onclick = () => {
+    downloadCapstoneCsv('Team19_scenario_prediction.csv',
+      ['result_type', ...Object.keys(values), 'predicted_capacity_ah', 'predicted_soh_percent',
+        'health_band', 'm4_runtime_min', 'm6_runtime_min', 'lower_runtime_min', 'runtime_margin_min'],
+      [['Scenario prediction', ...Object.values(values), capacity, soh, band, formula, forest, lower, margin]]);
+  };
   el('result').hidden = false;
 }
 form.addEventListener('input', invalidate);
@@ -121,7 +134,7 @@ form.addEventListener('submit', async event => {
     if (id !== requestId) return;
     const prediction = predict(values, models, values.efficiency);
     if (!prediction.every(Number.isFinite)) throw new Error('Non-finite prediction');
-    showResults(prediction, values.requirement);
+    showResults(prediction, values);
     el('status').textContent = 'Prediction calculated.';
   } catch {
     if (id === requestId) el('status').textContent = 'Prediction unavailable. Serve this folder over HTTP and check that models.json is alongside index.html.';
