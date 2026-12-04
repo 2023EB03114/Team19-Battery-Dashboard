@@ -23,6 +23,53 @@
     ['Lower of M4 and M6', row => Math.min(row[3], row[4])]
   ];
 
+  const share = document.getElementById('holdout-share');
+  const sharePanel = document.getElementById('holdout-share-panel');
+  const shareUrl = document.getElementById('holdout-share-url');
+  const shareStatus = document.getElementById('holdout-share-status');
+
+  function updateShareControl() {
+    sharePanel.hidden = true;
+    share.disabled = !visibleRows.length || !Number.isFinite(target.valueAsNumber) || target.valueAsNumber < 0;
+  }
+
+  async function copyEvidenceLink() {
+    const url = new URL(window.location.href);
+    url.search = '';
+    url.searchParams.set('dataset', dataset.value);
+    if (battery.value) url.searchParams.set('battery', battery.value);
+    if (search.value.trim()) url.searchParams.set('record', search.value.trim());
+    url.searchParams.set('target', String(target.valueAsNumber));
+    url.hash = 'heldout-explorer';
+    shareUrl.value = url.href;
+    sharePanel.hidden = false;
+    shareStatus.textContent = '';
+    try {
+      await navigator.clipboard.writeText(url.href);
+      shareStatus.textContent = 'Evidence link copied.';
+    } catch {
+      shareUrl.focus();
+      shareUrl.select();
+      shareStatus.textContent = 'Copy the selected link to share this view.';
+    }
+  }
+
+  function restoreEvidenceView() {
+    const params = new URL(window.location.href).searchParams;
+    const requestedDataset = params.get('dataset');
+    if (Object.hasOwn(datasets, requestedDataset)) dataset.value = requestedDataset;
+    const ids = populateBatteries();
+    const requestedBattery = params.get('battery');
+    if (ids.includes(requestedBattery)) battery.value = requestedBattery;
+    search.value = params.get('record') ?? '';
+    const rawTarget = params.get('target');
+    const requestedTarget = Number(rawTarget);
+    if (rawTarget?.trim() && Number.isFinite(requestedTarget) && requestedTarget >= 0) {
+      target.value = String(requestedTarget);
+    }
+    render();
+  }
+
   function renderTargetAudit() {
     const threshold = target.valueAsNumber;
     const valid = Number.isFinite(threshold) && threshold >= 0;
@@ -205,6 +252,7 @@
     }
     table.replaceChildren(fragment);
     download.disabled = !visibleRows.length;
+    updateShareControl();
     renderRuntimeComparisonPlot();
     renderErrorPlot();
     renderTargetAudit();
@@ -217,9 +265,14 @@
       + ' matching records. Filtered MAE: M4 ' + mae(5) + ' min, M6 ' + mae(6) + ' min.';
   }
 
-  function changeDataset() {
+  function populateBatteries() {
     const ids = [...new Set(datasets[dataset.value].map(row => row[1]))].sort();
     battery.replaceChildren(new Option('All batteries', ''), ...ids.map(id => new Option(id, id)));
+    return ids;
+  }
+
+  function changeDataset() {
+    populateBatteries();
     search.value = '';
     render();
   }
@@ -229,10 +282,14 @@
     return response.json();
   }).then(data => {
     datasets = data;
-    changeDataset();
+    restoreEvidenceView();
     dataset.disabled = battery.disabled = search.disabled = caseButton.disabled = false;
     target.disabled = false;
-    target.addEventListener('input', renderTargetAudit);
+    target.addEventListener('input', () => {
+      updateShareControl();
+      renderTargetAudit();
+    });
+    share.addEventListener('click', copyEvidenceLink);
     dataset.addEventListener('change', changeDataset);
     battery.addEventListener('change', render);
     search.addEventListener('input', render);

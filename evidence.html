@@ -32,7 +32,13 @@
 <div><label for="holdout-record">Find record ID</label><input type="search" id="holdout-record" disabled></div>
 </div>
 <p><button type="button" id="holdout-nasa-case" disabled>Show the thesis NASA example</button>
-<button type="button" id="holdout-download" disabled>Download filtered results (CSV)</button></p>
+<button type="button" id="holdout-download" disabled>Download filtered results (CSV)</button>
+<button type="button" id="holdout-share" disabled>Copy link to this view</button></p>
+<div id="holdout-share-panel" hidden>
+<label for="holdout-share-url">Shareable evidence link</label>
+<input type="url" id="holdout-share-url" readonly>
+<p id="holdout-share-status" role="status"></p>
+</div>
 <p id="holdout-status" role="status">Loading held-out results…</p>
 <p class="small">Signed error equals predicted minus recorded runtime. The table previews up to 25 matching rows. The download includes every match at full precision.</p>
 <section id="runtime-target-audit" aria-labelledby="target-audit-title">
