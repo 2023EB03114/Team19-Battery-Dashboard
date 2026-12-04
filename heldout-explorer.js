@@ -13,6 +13,63 @@
   let datasets;
   let visibleRows = [];
 
+  function renderErrorPlot() {
+    const figure = document.getElementById('holdout-error-figure');
+    const canvas = document.getElementById('holdout-error-plot');
+    const context = canvas.getContext('2d');
+    figure.hidden = !context || !visibleRows.length;
+    if (figure.hidden) return;
+
+    const left = 84;
+    const right = canvas.width - 24;
+    const top = 24;
+    const bottom = canvas.height - 48;
+    const zero = (top + bottom) / 2;
+    let maxError = 1;
+    const totals = [0, 0];
+    for (const row of visibleRows) {
+      maxError = Math.max(maxError, Math.abs(row[5]), Math.abs(row[6]));
+      totals[0] += row[5];
+      totals[1] += row[6];
+    }
+    const x = index => visibleRows.length === 1 ? (left + right) / 2
+      : left + (right - left) * index / (visibleRows.length - 1);
+    const y = error => zero - (zero - top) * (error / maxError);
+
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.font = '15px system-ui';
+    for (const error of [maxError, maxError / 2, 0, -maxError / 2, -maxError]) {
+      context.strokeStyle = error === 0 ? '#334155' : '#cbd5e1';
+      context.beginPath();
+      context.moveTo(left, y(error));
+      context.lineTo(right, y(error));
+      context.stroke();
+      context.fillStyle = '#1e293b';
+      context.textAlign = 'right';
+      context.fillText(error.toFixed(2), left - 8, y(error) + 5);
+    }
+    context.textAlign = 'center';
+    context.fillText('Matching records in export order', (left + right) / 2, canvas.height - 14);
+    context.save();
+    context.translate(18, zero);
+    context.rotate(-Math.PI / 2);
+    context.fillText('Signed error (min)', 0, 0);
+    context.restore();
+    visibleRows.forEach((row, index) => {
+      context.fillStyle = '#155fad';
+      context.beginPath();
+      context.arc(x(index) - 2, y(row[5]), 2.5, 0, 2 * Math.PI);
+      context.fill();
+      context.fillStyle = '#b45309';
+      context.fillRect(x(index), y(row[6]) - 2, 4, 4);
+    });
+    const signedMean = i => (totals[i] / visibleRows.length).toFixed(2);
+    document.getElementById('holdout-error-text').textContent =
+      visibleRows.length + ' plotted records. Mean signed error: M4 ' + signedMean(0)
+      + ' min, M6 ' + signedMean(1) + ' min.';
+  }
+
   function render() {
     const query = search.value.trim().toLowerCase();
     visibleRows = datasets[dataset.value].filter(row =>
@@ -30,6 +87,7 @@
     }
     table.replaceChildren(fragment);
     download.disabled = !visibleRows.length;
+    renderErrorPlot();
     if (!visibleRows.length) {
       status.textContent = 'No records match these filters.';
       return;

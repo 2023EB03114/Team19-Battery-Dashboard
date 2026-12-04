@@ -25,6 +25,12 @@
 <button type="button" id="holdout-download" disabled>Download filtered results (CSV)</button></p>
 <p id="holdout-status" role="status">Loading held-out results…</p>
 <p class="small">Signed error equals predicted minus recorded runtime. The table previews up to 25 matching rows. The download includes every match at full precision.</p>
+<figure id="holdout-error-figure" hidden>
+<figcaption><strong>Signed runtime error by matching record</strong><br>
+M4 blue circles · M6 orange squares. Values above zero indicate overestimates. The vertical scale adjusts with the filters.</figcaption>
+<canvas id="holdout-error-plot" width="760" height="320" style="display:block;width:100%;max-width:760px;height:auto" role="img" aria-label="Signed runtime error plot" aria-describedby="holdout-error-text"></canvas>
+<p class="small" id="holdout-error-text"></p>
+</figure>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Held-out runtime predictions">
 <table><thead><tr><th scope="col">Record ID</th><th scope="col">Battery</th><th scope="col">Recorded (min)</th><th scope="col">M4 (min)</th><th scope="col">M6 (min)</th><th scope="col">M4 error (min)</th><th scope="col">M6 error (min)</th></tr></thead><tbody id="holdout-rows"></tbody></table></div>
 </section>

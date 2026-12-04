@@ -25,6 +25,13 @@
 </section>
 <section id="predict"><h2>Predict a new condition</h2><div class="workspace"><form class="panel" id="form"><label for="preset">Starting condition</label><select id="preset"></select><fieldset><legend>Battery inputs</legend><div class="fields" id="fields"></div></fieldset><fieldset><legend>Runtime settings</legend><div class="fields" id="settings"></div></fieldset><button type="submit" id="calculate">Calculate prediction</button></form>
 <section class="panel results" aria-labelledby="result-title"><h3 id="result-title" tabindex="-1">Prediction results</h3><p id="status" role="status" aria-live="polite">Loading the Monitor prediction…</p><div id="result" hidden><div id="health-box" class="health"><span>Predicted state of health</span><strong id="soh"></strong><span class="badge" id="band"></span></div><dl class="metrics"><div><dt>Predicted capacity (M5)</dt><dd id="capacity"></dd></div><div><dt>Formula runtime (M4)</dt><dd id="formula"></dd></div><div><dt>Random Forest runtime (M6)</dt><dd id="forest"></dd></div><div><dt>Lower runtime estimate</dt><dd id="lower"></dd></div></dl><div class="runtime" id="runtime"><strong id="verdict"></strong><p id="margin"></p></div><p class="small" id="note" hidden></p>
+<details id="coverage-details">
+<summary id="coverage-summary">Model coverage</summary>
+<p>Observed ranges for eight inputs in the 540 CSGB development records used by the browser models. A value can pass the form checks and still be outside these ranges. This check evaluates each input individually and does not quantify prediction uncertainty.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="CSGB input coverage">
+<table><thead><tr><th scope="col">Input</th><th scope="col">Entered</th><th scope="col">Observed range</th><th scope="col">Coverage</th></tr></thead><tbody id="coverage-rows"></tbody></table>
+</div>
+</details>
 <details><summary>How this result was calculated</summary>
 <dl><dt>State of health (M5)</dt><dd id="calculation-soh"></dd>
 <dt>Formula runtime (M4)</dt><dd id="calculation-formula"></dd>
@@ -32,5 +39,15 @@
 <p class="small">The Random Forest (M6) predicts runtime separately. Calculations use full precision and displayed values are rounded.</p>
 </details>
 <p><button type="button" id="prediction-download">Download this prediction (CSV)</button></p></div></section></div></section>
+<section class="panel" aria-labelledby="compare-title">
+<h2 id="compare-title">Compare two scenarios</h2>
+<p>Pin a calculated result as Scenario A. Change the inputs or runtime target, then calculate again to compare with Scenario B.</p>
+<p><button type="button" id="pin-scenario" disabled>Pin current result as A</button>
+<button type="button" id="clear-scenario" disabled>Clear Scenario A</button></p>
+<p id="comparison-status" role="status">Calculate a prediction to begin.</p>
+<div id="comparison-table" class="table-wrap" tabindex="0" role="region" aria-label="Scenario comparison" hidden>
+<table><thead><tr><th scope="col">Measure</th><th scope="col">Scenario A · Pinned</th><th scope="col">Scenario B · Current</th><th scope="col">Change · B − A</th></tr></thead><tbody id="comparison-rows"></tbody></table>
+</div>
+</section>
 <section class="panel method" id="method"><h2>How to read the results</h2><p>Explore the <a href="electrical.html">electrical theory and diagrams</a> or see how <a href="models.html">the models and validation</a> work.</p><dl><dt>Capacity and state of health (M5)</dt><dd>The capacity model estimates usable amp-hours. State of health is predicted capacity divided by rated capacity, multiplied by 100.</dd><dt>Two estimates of backup time (M4 and M6)</dt><dd>M4 uses predicted capacity, average voltage, efficiency and load power. M6 estimates runtime with a separate Random Forest. The dashboard checks the lower estimate against the requested runtime. A runtime shortfall does not change the health band.</dd><dt>Model scope</dt><dd>The browser runs the exported models from the controlled CSGB benchmark. The results support the capstone demonstration. Field performance and safety-critical decisions require separate validation.</dd></dl></section>
 </main><footer class="wrap">Team 19 · BITS Pilani · Battery Health Capstone</footer></body></html>

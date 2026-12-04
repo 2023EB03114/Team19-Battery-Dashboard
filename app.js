@@ -55,6 +55,110 @@ examples.forEach((record, i) => {
     ['formula_backup_time_min',' min'],['ml_backup_time_min',' min']
   ]) row.insertCell().textContent = fixed(record[key], key === 'predicted_capacity_ah' ? 4 : 2) + unit;
 });
+const trainingRanges = {
+  "cycle_count": [
+    0.0,
+    1000.0
+  ],
+  "temperature_c": [
+    15.0,
+    35.0
+  ],
+  "discharge_current_a": [
+    0.25,
+    4.0
+  ],
+  "avg_voltage_v": [
+    3.3900355555555555,
+    3.6892499500000002
+  ],
+  "min_voltage_v": [
+    3.141458,
+    3.6776748250000004
+  ],
+  "internal_resistance_ohm": [
+    0.025,
+    0.08575
+  ],
+  "load_power_w": [
+    0.87363750625,
+    14.434112
+  ],
+  "rated_capacity_ah": [
+    0.74,
+    5.0
+  ]
+};
+let comparisonCurrent;
+let comparisonPinned;
+const compareMeasures = [
+  ['Discharge current', 'discharge_current_a', ' A', 4],
+  ['Load power', 'load_power_w', ' W', 4],
+  ['Required runtime', 'requirement', ' min', 2],
+  ['Predicted capacity', 'capacity', ' Ah', 4],
+  ['State of health', 'soh', '%', 2, ' pp'],
+  ['Formula runtime (M4)', 'formula', ' min', 2],
+  ['Random Forest runtime (M6)', 'forest', ' min', 2],
+  ['Runtime margin', 'margin', ' min', 2]
+];
+
+function showCoverage(values) {
+  const rows = Object.entries(trainingRanges).map(([key, [low, high]]) => {
+    const value = values[key];
+    const outside = value < low || value > high;
+    const tr = document.createElement('tr');
+    for (const text of [labels[key], value, low + ' to ' + high, outside ? 'Outside observed range' : 'Within range']) {
+      const td = document.createElement('td');
+      td.textContent = text;
+      tr.append(td);
+    }
+    return {tr, outside};
+  });
+  const outside = rows.filter(row => row.outside).length;
+  el('coverage-rows').replaceChildren(...rows.map(row => row.tr));
+  el('coverage-summary').textContent = outside
+    ? 'Model coverage · ' + outside + ' of 8 inputs outside observed ranges'
+    : 'Model coverage · Within observed individual input ranges';
+  el('coverage-details').open = outside > 0;
+}
+
+function renderComparison() {
+  el('pin-scenario').disabled = !comparisonCurrent;
+  el('clear-scenario').disabled = !comparisonPinned;
+  el('comparison-table').hidden = !comparisonPinned;
+  el('comparison-status').textContent = comparisonPinned
+    ? (comparisonCurrent ? 'Comparing the pinned and current predictions.' : 'Scenario A is pinned. Calculate Scenario B to compare.')
+    : (comparisonCurrent ? 'Pin the current result to start a comparison.' : 'Calculate a prediction to pin it for comparison.');
+  const rows = compareMeasures.map(([label, key, unit, digits, deltaUnit]) => {
+    const tr = document.createElement('tr');
+    const heading = document.createElement('th');
+    heading.scope = 'row';
+    heading.textContent = label;
+    tr.append(heading);
+    const a = comparisonPinned?.[key];
+    const b = comparisonCurrent?.[key];
+    const change = a === undefined || b === undefined ? undefined : b - a;
+    const values = [a, b, change];
+    values.forEach((value, index) => {
+      const cell = document.createElement('td');
+      cell.textContent = value === undefined ? '—' : fixed(value, digits) + (index === 2 && deltaUnit ? deltaUnit : unit);
+      tr.append(cell);
+    });
+    return tr;
+  });
+  el('comparison-rows').replaceChildren(...rows);
+}
+
+el('pin-scenario').addEventListener('click', () => {
+  comparisonPinned = comparisonCurrent;
+  renderComparison();
+});
+el('clear-scenario').addEventListener('click', () => {
+  comparisonPinned = undefined;
+  renderComparison();
+  if (comparisonCurrent) el('pin-scenario').focus();
+});
+
 let requestId = 0;
 let modelsPromise;
 function loadExample(i) {
@@ -67,6 +171,8 @@ function invalidate() {
   requestId++;
   el('calculate').disabled = false;
   el('result').hidden = true;
+  comparisonCurrent = undefined;
+  renderComparison();
   el('status').textContent = 'Inputs changed. Calculate to refresh the results.';
   el('min_voltage_v').setCustomValidity('');
 }
@@ -109,6 +215,9 @@ function showResults([capacity, soh, formula, forest], values) {
         'health_band', 'm4_runtime_min', 'm6_runtime_min', 'lower_runtime_min', 'runtime_margin_min'],
       [['Scenario prediction', ...Object.values(values), capacity, soh, band, formula, forest, lower, margin]]);
   };
+  showCoverage(values);
+  comparisonCurrent = {...values, capacity, soh, formula, forest, margin};
+  renderComparison();
   el('result').hidden = false;
 }
 form.addEventListener('input', invalidate);
@@ -127,6 +236,8 @@ form.addEventListener('submit', async event => {
     return;
   }
   el('result').hidden = true;
+  comparisonCurrent = undefined;
+  renderComparison();
   el('calculate').disabled = true;
   el('status').textContent = 'Calculating prediction…';
   try {
