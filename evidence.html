@@ -35,6 +35,19 @@
 <button type="button" id="holdout-download" disabled>Download filtered results (CSV)</button></p>
 <p id="holdout-status" role="status">Loading held-out results…</p>
 <p class="small">Signed error equals predicted minus recorded runtime. The table previews up to 25 matching rows. The download includes every match at full precision.</p>
+<section id="runtime-target-audit" aria-labelledby="target-audit-title">
+<h3 id="target-audit-title">Runtime target check on held-out records</h3>
+<p>Choose a target to compare each estimated “target met” decision with the recorded runtime for the current filters. A runtime equal to the target counts as meeting it.</p>
+<label for="holdout-target">Runtime target (minutes)</label>
+<input type="number" id="holdout-target" min="0" step="any" value="45" required disabled>
+<p id="holdout-target-status" role="status">Loading held-out results…</p>
+<div id="holdout-target-table" class="table-wrap" tabindex="0" role="region" aria-label="Runtime target outcomes" hidden>
+<table><caption>Counts for matching records</caption><thead><tr>
+<th scope="col">Decision rule</th><th scope="col">Both meet target</th><th scope="col">Predicted met, recorded short</th><th scope="col">Predicted short, recorded met</th><th scope="col">Both fall short</th>
+</tr></thead><tbody id="holdout-target-rows"></tbody></table>
+</div>
+<p class="small">This is a retrospective check of archived predictions. The counts describe the selected records and do not provide a calibrated probability of success for a new battery.</p>
+</section>
 <figure id="holdout-error-figure" hidden>
 <figcaption><strong>Signed runtime error by matching record</strong><br>
 M4 blue circles · M6 orange squares. Values above zero indicate overestimates. The vertical scale adjusts with the filters.</figcaption>

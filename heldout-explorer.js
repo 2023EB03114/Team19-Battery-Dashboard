@@ -13,6 +13,51 @@
   let datasets;
   let visibleRows = [];
 
+  const target = document.getElementById('holdout-target');
+  const targetStatus = document.getElementById('holdout-target-status');
+  const targetTable = document.getElementById('holdout-target-table');
+  const targetRows = document.getElementById('holdout-target-rows');
+  const decisionRules = [
+    ['M4 formula', row => row[3]],
+    ['M6 Random Forest', row => row[4]],
+    ['Lower of M4 and M6', row => Math.min(row[3], row[4])]
+  ];
+
+  function renderTargetAudit() {
+    const threshold = target.valueAsNumber;
+    const valid = Number.isFinite(threshold) && threshold >= 0;
+    targetTable.hidden = !valid || !visibleRows.length;
+    targetRows.replaceChildren();
+    if (targetTable.hidden) {
+      targetStatus.textContent = valid ? 'No matching records to evaluate.' : 'Enter a non-negative target in minutes.';
+      return;
+    }
+
+    const observedMet = visibleRows.filter(row => row[2] >= threshold).length;
+    targetStatus.textContent = observedMet + ' of ' + visibleRows.length
+      + ' matching records met the ' + threshold + ' min target.';
+    for (const [label, estimate] of decisionRules) {
+      const counts = [0, 0, 0, 0];
+      for (const row of visibleRows) {
+        const predictedMet = estimate(row) >= threshold;
+        const recordedMet = row[2] >= threshold;
+        const index = 2 * Number(!predictedMet) + Number(!recordedMet);
+        counts[index]++;
+      }
+      const tr = document.createElement('tr');
+      const heading = document.createElement('th');
+      heading.scope = 'row';
+      heading.textContent = label;
+      tr.append(heading);
+      for (const count of counts) {
+        const td = document.createElement('td');
+        td.textContent = count;
+        tr.append(td);
+      }
+      targetRows.append(tr);
+    }
+  }
+
   function renderErrorPlot() {
     const figure = document.getElementById('holdout-error-figure');
     const canvas = document.getElementById('holdout-error-plot');
@@ -88,6 +133,7 @@
     table.replaceChildren(fragment);
     download.disabled = !visibleRows.length;
     renderErrorPlot();
+    renderTargetAudit();
     if (!visibleRows.length) {
       status.textContent = 'No records match these filters.';
       return;
@@ -111,6 +157,8 @@
     datasets = data;
     changeDataset();
     dataset.disabled = battery.disabled = search.disabled = caseButton.disabled = false;
+    target.disabled = false;
+    target.addEventListener('input', renderTargetAudit);
     dataset.addEventListener('change', changeDataset);
     battery.addEventListener('change', render);
     search.addEventListener('input', render);
@@ -127,5 +175,6 @@
     });
   }).catch(() => {
     status.textContent = 'Held-out results could not be loaded. Reload this page to try again.';
+    targetStatus.textContent = 'Held-out results could not be loaded.';
   });
 })();
