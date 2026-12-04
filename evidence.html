@@ -40,7 +40,7 @@
 <p id="holdout-share-status" role="status"></p>
 </div>
 <p id="holdout-status" role="status">Loading held-out results…</p>
-<p class="small">Signed error equals predicted minus recorded runtime. The table previews up to 25 matching rows. The download includes every match at full precision.</p>
+<p class="small">Signed error equals predicted minus recorded runtime. The table shows 25 rows per page. Sort by absolute error to find the largest misses in either direction. The CSV includes every matching row at full precision in the selected sort order.</p>
 <section id="runtime-target-audit" aria-labelledby="target-audit-title">
 <h3 id="target-audit-title">Runtime target check on held-out records</h3>
 <p>Choose a target to compare each estimated “target met” decision with the recorded runtime for the current filters. A runtime equal to the target counts as meeting it.</p>
@@ -66,6 +66,17 @@ M4 blue circles · M6 orange squares. Values above zero indicate overestimates. 
 <canvas id="holdout-error-plot" width="760" height="320" style="display:block;width:100%;max-width:760px;height:auto" role="img" aria-label="Signed runtime error plot" aria-describedby="holdout-error-text"></canvas>
 <p class="small" id="holdout-error-text"></p>
 </figure>
+<div>
+<label for="holdout-sort">Sort matching records</label>
+<select id="holdout-sort" disabled>
+<option value="archive">Archive order</option>
+<option value="m4">Largest M4 absolute error</option>
+<option value="m6">Largest M6 absolute error</option>
+</select>
+<p><button type="button" id="holdout-previous" disabled>Previous page</button>
+<button type="button" id="holdout-next" disabled>Next page</button>
+<span id="holdout-page" role="status"></span></p>
+</div>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Held-out runtime predictions">
 <table><thead><tr><th scope="col">Record ID</th><th scope="col">Battery</th><th scope="col">Recorded (min)</th><th scope="col">M4 (min)</th><th scope="col">M6 (min)</th><th scope="col">M4 error (min)</th><th scope="col">M6 error (min)</th></tr></thead><tbody id="holdout-rows"></tbody></table></div>
 </section>

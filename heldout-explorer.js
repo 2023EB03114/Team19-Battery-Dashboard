@@ -12,6 +12,14 @@
     'm6_runtime_min', 'm4_signed_error_min', 'm6_signed_error_min'];
   let datasets;
   let visibleRows = [];
+  let orderedRows = [];
+  let page = 0;
+  const pageSize = 25;
+  const sort = document.getElementById('holdout-sort');
+  const previous = document.getElementById('holdout-previous');
+  const next = document.getElementById('holdout-next');
+  const pageStatus = document.getElementById('holdout-page');
+  const errorColumns = {m4: 5, m6: 6};
 
   const target = document.getElementById('holdout-target');
   const targetStatus = document.getElementById('holdout-target-status');
@@ -40,6 +48,7 @@
     if (battery.value) url.searchParams.set('battery', battery.value);
     if (search.value.trim()) url.searchParams.set('record', search.value.trim());
     url.searchParams.set('target', String(target.valueAsNumber));
+    if (Object.hasOwn(errorColumns, sort.value)) url.searchParams.set('sort', sort.value);
     url.hash = 'heldout-explorer';
     shareUrl.value = url.href;
     sharePanel.hidden = false;
@@ -57,6 +66,8 @@
   function restoreEvidenceView() {
     const params = new URL(window.location.href).searchParams;
     const requestedDataset = params.get('dataset');
+    const requestedSort = params.get('sort');
+    if (Object.hasOwn(errorColumns, requestedSort)) sort.value = requestedSort;
     if (Object.hasOwn(datasets, requestedDataset)) dataset.value = requestedDataset;
     const ids = populateBatteries();
     const requestedBattery = params.get('battery');
@@ -235,13 +246,11 @@
       + ' min, M6 ' + signedMean(1) + ' min.';
   }
 
-  function render() {
-    const query = search.value.trim().toLowerCase();
-    visibleRows = datasets[dataset.value].filter(row =>
-      (!battery.value || row[1] === battery.value) && row[0].toLowerCase().includes(query)
-    );
+  function renderPage() {
+    const start = page * pageSize;
+    const end = Math.min(start + pageSize, orderedRows.length);
     const fragment = document.createDocumentFragment();
-    for (const row of visibleRows.slice(0, 25)) {
+    for (const row of orderedRows.slice(start, end)) {
       const tr = document.createElement('tr');
       for (const value of row) {
         const cell = document.createElement('td');
@@ -251,6 +260,28 @@
       fragment.append(tr);
     }
     table.replaceChildren(fragment);
+    previous.disabled = page === 0;
+    next.disabled = end >= orderedRows.length;
+    pageStatus.textContent = orderedRows.length
+      ? 'Rows ' + (start + 1) + '–' + end + ' of ' + orderedRows.length
+      : 'No matching rows';
+  }
+
+  function sortMatchingRows() {
+    const column = errorColumns[sort.value];
+    orderedRows = column === undefined ? visibleRows : [...visibleRows].sort(
+      (a, b) => Math.abs(b[column]) - Math.abs(a[column])
+    );
+    page = 0;
+    renderPage();
+  }
+
+  function render() {
+    const query = search.value.trim().toLowerCase();
+    visibleRows = datasets[dataset.value].filter(row =>
+      (!battery.value || row[1] === battery.value) && row[0].toLowerCase().includes(query)
+    );
+    sortMatchingRows();
     download.disabled = !visibleRows.length;
     updateShareControl();
     renderRuntimeComparisonPlot();
@@ -261,8 +292,7 @@
       return;
     }
     const mae = index => (visibleRows.reduce((total, row) => total + Math.abs(row[index]), 0) / visibleRows.length).toFixed(2);
-    status.textContent = 'Showing ' + Math.min(25, visibleRows.length) + ' of ' + visibleRows.length
-      + ' matching records. Filtered MAE: M4 ' + mae(5) + ' min, M6 ' + mae(6) + ' min.';
+    status.textContent = visibleRows.length + ' matching records. Filtered MAE: M4 ' + mae(5) + ' min, M6 ' + mae(6) + ' min.';
   }
 
   function populateBatteries() {
@@ -284,7 +314,19 @@
     datasets = data;
     restoreEvidenceView();
     dataset.disabled = battery.disabled = search.disabled = caseButton.disabled = false;
-    target.disabled = false;
+    target.disabled = sort.disabled = false;
+    sort.addEventListener('change', () => {
+      sortMatchingRows();
+      updateShareControl();
+    });
+    previous.addEventListener('click', () => {
+      page--;
+      renderPage();
+    });
+    next.addEventListener('click', () => {
+      page++;
+      renderPage();
+    });
     target.addEventListener('input', () => {
       updateShareControl();
       renderTargetAudit();
@@ -302,7 +344,7 @@
     });
     download.addEventListener('click', () => {
       downloadCapstoneCsv('Team19_' + dataset.value + '_heldout_runtime.csv', ['dataset', ...columns],
-        visibleRows.map(row => [dataset.value, ...row]));
+        orderedRows.map(row => [dataset.value, ...row]));
     });
   }).catch(() => {
     status.textContent = 'Held-out results could not be loaded. Reload this page to try again.';
