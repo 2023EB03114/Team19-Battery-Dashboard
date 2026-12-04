@@ -129,5 +129,20 @@ form.addEventListener('submit', async event => {
     if (id === requestId) el('calculate').disabled = false;
   }
 });
+
+const walkthrough = {
+  'demo-monitor': {},
+  'demo-requirement': {requirement: 180},
+  'demo-higher-load': {discharge_current_a: 0.80, load_power_w: 3.07}
+};
+for (const [id, changes] of Object.entries(walkthrough)) {
+  el(id).addEventListener('click', () => {
+    loadExample(1);
+    for (const [key, value] of Object.entries(changes)) el(key).value = value;
+    el('result-title').focus();
+    form.requestSubmit();
+  });
+}
+
 loadExample(1);
 form.requestSubmit();
