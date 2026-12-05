@@ -81,6 +81,61 @@
     render();
   }
 
+  function maeTableRow(label, values) {
+    const row = document.createElement('tr');
+    const heading = document.createElement('th');
+    heading.scope = 'row';
+    heading.textContent = label;
+    row.append(heading);
+    for (const value of values) {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+      row.append(cell);
+    }
+    return row;
+  }
+
+  function renderBatteryMae() {
+    const details = document.getElementById('holdout-battery-mae');
+    const weightingRows = document.getElementById('holdout-weighting-rows');
+    const batteryRows = document.getElementById('holdout-battery-mae-rows');
+    details.hidden = !visibleRows.length;
+    if (details.hidden) {
+      weightingRows.replaceChildren();
+      batteryRows.replaceChildren();
+      return;
+    }
+
+    const groups = new Map();
+    const total = {m4: 0, m6: 0};
+    for (const row of visibleRows) {
+      const batteryId = row[1];
+      if (!groups.has(batteryId)) groups.set(batteryId, {records: 0, m4: 0, m6: 0});
+      const group = groups.get(batteryId);
+      const m4 = Math.abs(row[5]);
+      const m6 = Math.abs(row[6]);
+      group.records++;
+      group.m4 += m4;
+      group.m6 += m6;
+      total.m4 += m4;
+      total.m6 += m6;
+    }
+    const batteryMeans = {m4: 0, m6: 0};
+    const rows = [...groups.keys()].sort().map(batteryId => {
+      const {records, m4, m6} = groups.get(batteryId);
+      batteryMeans.m4 += m4 / records;
+      batteryMeans.m6 += m6 / records;
+      return maeTableRow(batteryId, [records, (m4 / records).toFixed(3), (m6 / records).toFixed(3)]);
+    });
+    batteryRows.replaceChildren(...rows);
+    weightingRows.replaceChildren(
+      maeTableRow('Equal weight per record', [(total.m4 / visibleRows.length).toFixed(3), (total.m6 / visibleRows.length).toFixed(3)]),
+      maeTableRow('Equal weight per battery', [(batteryMeans.m4 / groups.size).toFixed(3), (batteryMeans.m6 / groups.size).toFixed(3)])
+    );
+    document.getElementById('holdout-battery-count').textContent =
+      visibleRows.length + ' matching records across ' + groups.size + ' battery ' + (groups.size === 1 ? 'group.' : 'groups.');
+  }
+
   function renderTargetAudit() {
     const threshold = target.valueAsNumber;
     const valid = Number.isFinite(threshold) && threshold >= 0;
@@ -287,6 +342,7 @@
     renderRuntimeComparisonPlot();
     renderErrorPlot();
     renderTargetAudit();
+    renderBatteryMae();
     if (!visibleRows.length) {
       status.textContent = 'No records match these filters.';
       return;

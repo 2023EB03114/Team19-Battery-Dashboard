@@ -41,6 +41,22 @@
 </div>
 <p id="holdout-status" role="status">Loading held-out results…</p>
 <p class="small">Signed error equals predicted minus recorded runtime. The table shows 25 rows per page. Sort by absolute error to find the largest misses in either direction. The CSV includes every matching row at full precision in the selected sort order.</p>
+<details id="holdout-battery-mae" hidden>
+<summary>Compare runtime error by battery</summary>
+<p>Thesis §3.3.14 compares two ways of averaging absolute error. Record-weighted MAE gives each matching record equal weight. Battery-weighted MAE averages the individual battery MAEs, giving each matching battery equal weight.</p>
+<p id="holdout-battery-count"></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Runtime mean absolute error">
+<table><caption>Runtime MAE for the current filters</caption>
+<thead><tr><th scope="col">Weighting</th><th scope="col">M4 (min)</th><th scope="col">M6 (min)</th></tr></thead>
+<tbody id="holdout-weighting-rows"></tbody></table>
+</div>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Runtime mean absolute error by battery">
+<table><caption>Runtime MAE for each matching battery</caption>
+<thead><tr><th scope="col">Battery</th><th scope="col">Records</th><th scope="col">M4 (min)</th><th scope="col">M6 (min)</th></tr></thead>
+<tbody id="holdout-battery-mae-rows"></tbody></table>
+</div>
+<p class="small">Leave the battery and record filters blank to reproduce Table 3.15 for the selected dataset. Filtering gives a summary of the selected records.</p>
+</details>
 <section id="runtime-target-audit" aria-labelledby="target-audit-title">
 <h3 id="target-audit-title">Runtime target check on held-out records</h3>
 <p>Choose a target to compare each estimated “target met” decision with the recorded runtime for the current filters. A runtime equal to the target counts as meeting it.</p>
