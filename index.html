@@ -29,7 +29,18 @@
 </div>
 </header><main class="wrap" id="main">
 <section class="intro"><h1>Battery health dashboard</h1><p>Explore four verified examples or enter a new operating condition. Compare the formula estimate (M4) with the Random Forest estimate (M6) against your runtime requirement.</p><div class="quick"><a class="primary" href="#predict">Try a prediction</a><a href="resources.html#reviewer-checklist">Reviewer checklist</a><a href="graphs.html">Compare example graphs</a><a href="evidence.html">View Evidence</a><a href="resources.html">Watch demos and download slides</a></div></section>
-<section class="panel" id="examples"><h2>Verified examples</h2><p>Recorded thesis outputs with efficiency 0.90 and a 45-minute requirement. Select a case to load its inputs below.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Verified example results"><table><thead><tr><th scope="col">Example</th><th scope="col">Health band</th><th scope="col">SOH</th><th scope="col">Capacity</th><th scope="col">M4 runtime</th><th scope="col">M6 runtime</th></tr></thead><tbody id="cases"></tbody></table></div><div class="legend" aria-label="State of health thresholds"><span class="badge normal">Normal · ≥90%</span><span class="badge monitor">Monitor · 80–&lt;90%</span><span class="badge inspect">Inspect · 65–&lt;80%</span><span class="badge replace">Replace · &lt;65%</span></div><p class="small">An estimate above 100% can occur when predicted capacity exceeds the entered rating. The dashboard displays the raw model output.</p></section>
+<section class="panel" id="examples"><h2>Verified examples</h2><p>Recorded thesis outputs with efficiency 0.90 and a 45-minute requirement. Select a case to load its inputs below.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Verified example results"><table><thead><tr><th scope="col">Example</th><th scope="col">Health band</th><th scope="col">SOH</th><th scope="col">Capacity</th><th scope="col">M4 runtime</th><th scope="col">M6 runtime</th></tr></thead><tbody id="cases"></tbody></table></div><div class="legend" aria-label="State of health thresholds"><span class="badge normal">Normal · ≥90%</span><span class="badge monitor">Monitor · 80–&lt;90%</span><span class="badge inspect">Inspect · 65–&lt;80%</span><span class="badge replace">Replace · &lt;65%</span></div><details>
+<summary>Verify the four thesis examples</summary>
+<p>Rerun the four saved inputs with efficiency 0.90 and compare the outputs with the saved thesis results. Each absolute difference must be at most 0.000001 in its own unit to pass (thesis §4.6.2).</p>
+<button id="verify-examples" type="button">Run reproduction check</button>
+<p id="verification-status" role="status"></p>
+<div id="verification-table" class="table-wrap" tabindex="0" role="region" aria-label="Thesis example reproduction differences" hidden>
+<table><caption>Absolute differences from the saved results</caption>
+<thead><tr><th scope="col">Example</th><th scope="col">Capacity (Ah)</th><th scope="col">SOH (pp)</th><th scope="col">M4 (min)</th><th scope="col">M6 (min)</th><th scope="col">Result</th></tr></thead>
+<tbody id="verification-rows"></tbody></table>
+</div>
+</details>
+<p class="small">An estimate above 100% can occur when predicted capacity exceeds the entered rating. The dashboard displays the raw model output.</p></section>
 <section class="panel" aria-labelledby="walkthrough-title">
 <h2 id="walkthrough-title">Try the thesis walkthrough</h2>
 <p>Reproduce the three demonstration steps in thesis §4.6.2. Each button loads the Monitor candidate, applies the stated change, and runs the browser model.</p>

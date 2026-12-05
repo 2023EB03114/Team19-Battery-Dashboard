@@ -231,6 +231,47 @@ function getModels() {
   });
   return modelsPromise;
 }
+const verifyExamples = el('verify-examples');
+verifyExamples.addEventListener('click', async () => {
+  const status = el('verification-status');
+  const table = el('verification-table');
+  verifyExamples.disabled = true;
+  table.hidden = true;
+  status.textContent = 'Checking the four saved inputs…';
+  try {
+    const models = await getModels();
+    const tolerance = 1e-6;
+    const keys = ['predicted_capacity_ah', 'predicted_soh_percent', 'formula_backup_time_min', 'ml_backup_time_min'];
+    let passed = 0;
+    const rows = examples.map((example, index) => {
+      const values = Object.fromEntries(Object.keys(labels).map(key => [key, Number(inputs[index][key])]));
+      const predicted = predict(values, models, 0.90);
+      const differences = keys.map((key, column) => Math.abs(predicted[column] - Number(example[key])));
+      const matches = differences.every(value => Number.isFinite(value) && value <= tolerance);
+      if (matches) passed++;
+      const row = document.createElement('tr');
+      const heading = document.createElement('th');
+      heading.scope = 'row';
+      heading.textContent = names[index];
+      row.append(heading);
+      const cells = differences.map(value => Number.isFinite(value) ? value.toExponential(3) : 'N/A');
+      for (const text of [...cells, matches ? 'Pass' : 'Mismatch']) {
+        const cell = document.createElement('td');
+        cell.textContent = text;
+        row.append(cell);
+      }
+      return row;
+    });
+    el('verification-rows').replaceChildren(...rows);
+    table.hidden = false;
+    status.textContent = passed + ' of ' + examples.length + ' examples matched within tolerance.';
+  } catch {
+    status.textContent = 'The check could not run. Reload the page and try again.';
+  } finally {
+    verifyExamples.disabled = false;
+  }
+});
+
 function fillPrintTable(id, entries) {
   const rows = entries.map(([label, value]) => {
     const row = document.createElement('tr');
