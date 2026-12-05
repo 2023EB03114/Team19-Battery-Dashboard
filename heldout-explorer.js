@@ -156,9 +156,12 @@
   function renderFilteredMetrics() {
     const details = document.getElementById('holdout-filtered-metrics');
     const rows = document.getElementById('holdout-filtered-metric-rows');
+    const exportButton = document.getElementById('holdout-metrics-download');
     details.hidden = !visibleRows.length;
+    exportButton.disabled = details.hidden;
     if (details.hidden) {
       rows.replaceChildren();
+      exportButton.onclick = null;
       return;
     }
 
@@ -174,13 +177,26 @@
       );
     }
     const digits = {min: 3, Ah: 4, pp: 3};
-    rows.replaceChildren(...metrics.map(([label, unit, pairs]) => {
+    const results = metrics.map(([label, unit, pairs]) => [label, unit, calculateMetrics(pairs)]);
+    rows.replaceChildren(...results.map(([label, unit, values]) => {
       const precision = [digits[unit], digits[unit], 2, digits[unit], 5];
-      const cells = calculateMetrics(pairs).map((value, index) =>
+      const cells = values.map((value, index) =>
         value === null || !Number.isFinite(value) ? 'N/A' : value.toFixed(precision[index])
       );
       return maeTableRow(label, [unit, ...cells]);
     }));
+    const recordFilter = search.value.trim();
+    exportButton.onclick = () => {
+      const filters = [dataset.value, battery.value || 'All batteries',
+        recordFilter ? 'Contains: ' + recordFilter : '', visibleRows.length];
+      downloadCapstoneCsv('Team19_' + dataset.value + '_heldout_metrics.csv',
+        ['dataset', 'battery_filter', 'record_filter', 'matching_records', 'model_and_target',
+          'error_unit', 'mae', 'rmse', 'mape_percent', 'signed_bias', 'r_squared'],
+        results.map(([label, unit, values]) => [
+          ...filters, label, unit,
+          ...values.map(value => value === null || !Number.isFinite(value) ? 'N/A' : value)
+        ]));
+    };
     document.getElementById('holdout-metric-count').textContent = dataset.value + ' · '
       + visibleRows.length.toLocaleString() + ' matching records'
       + (capacityData ? '.' : ' · capacity and SOH metrics appear when those records load.');

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Phase 3 evidence | Team 19</title><link rel="stylesheet" href="styles.css">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Evidence | Team 19</title><link rel="stylesheet" href="styles.css">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="theme-color" content="#0e292d">
@@ -8,11 +8,11 @@
 </head><body><a class="skip" href="#main">Skip to content</a><header class="site-header">
 <div class="wrap">
 <div class="header-title"><img src="bits-pilani.webp" alt="BITS Pilani emblem" width="44" height="44"><p>Explainable Machine Learning Framework for Battery Health Assessment and Dynamic Backup Time Prediction</p></div>
-<nav class="header-nav" aria-label="Main navigation"><a class="nav-dashboard" href="index.html">Dashboard</a><a class="nav-electrical" href="electrical.html">Electrical theory</a><a class="nav-models" href="models.html">Models &amp; validation</a><a class="nav-graphs" href="graphs.html">Graphs</a><a class="nav-evidence" href="evidence.html" aria-current="page">P3 evidence</a><a class="nav-resources" href="resources.html">Project resources</a><a class="nav-contact" href="contact.html">Contact Me</a></nav>
+<nav class="header-nav" aria-label="Main navigation"><a class="nav-dashboard" href="index.html">Dashboard</a><a class="nav-electrical" href="electrical.html">Electrical theory</a><a class="nav-models" href="models.html">Models &amp; validation</a><a class="nav-graphs" href="graphs.html">Graphs</a><a class="nav-evidence" href="evidence.html" aria-current="page">Evidence</a><a class="nav-resources" href="resources.html">Project resources</a><a class="nav-contact" href="contact.html">Contact Me</a></nav>
 <p class="header-credit"><strong>TEAM 19 · BITS PILANI</strong> · Himanshu Kadia (2023EB03114)</p>
 </div>
 </header>
-<main class="wrap" id="main"><section class="intro"><h1>Phase 3 evidence</h1><p>Evaluation results are from the Phase 3 Revision 2 archive (thesis Tables 3.6–3.10). Candidate results are from the supplied P3 model export (Supplement S07).</p><nav class="quick" aria-label="Evidence sections"><a href="#validation-splits">Dataset coverage and split integrity</a><a href="#capacity">M5 capacity and derived SOH metrics</a><a href="#runtime">Models versus runtime performance metrics</a><a href="#tri">TRI rate-level analysis</a><a href="#explain">Explainability</a><a href="#persistence">Persistence and computational performance</a><a href="#m9-advisory">M9 advisory label validation</a><a href="#candidates">Candidate predictions from the supplied P3 models</a></nav></section>
+<main class="wrap" id="main"><section class="intro"><h1>Evidence</h1><p>Evaluation results are from the Phase 3 Revision 2 archive (thesis Tables 3.6–3.10). Candidate results are from the supplied P3 model export (Supplement S07).</p><nav class="quick" aria-label="Evidence sections"><a href="#validation-splits">Dataset coverage and split integrity</a><a href="#capacity">M5 capacity and derived SOH metrics</a><a href="#runtime">Models versus runtime performance metrics</a><a href="#tri">TRI rate-level analysis</a><a href="#explain">Explainability</a><a href="#persistence">Persistence and computational performance</a><a href="#m9-advisory">M9 advisory label validation</a><a href="#candidates">Candidate predictions from the supplied P3 models</a></nav></section>
 <section id="validation-splits" class="panel" aria-labelledby="validation-splits-title">
 <h2 id="validation-splits-title">Dataset coverage and split integrity</h2>
 <p>The Phase 3 archive records 5,593 rows across four datasets. Within each dataset, whole battery groups were assigned to development or holdout. Expand a dataset below to check its held-out IDs and row counts against the <a href="#heldout-explorer">held-out results explorer</a>.</p>
@@ -44,6 +44,7 @@
 <details id="holdout-filtered-metrics" hidden>
 <summary>Full metrics for matching records</summary>
 <p id="holdout-metric-count"></p>
+<p><button type="button" id="holdout-metrics-download" disabled>Download metrics summary (CSV)</button></p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Filtered model evaluation metrics">
 <table><caption>Performance on the selected held-out records</caption>
 <thead><tr><th scope="col">Model and target</th><th scope="col">Unit</th><th scope="col">MAE</th><th scope="col">RMSE</th><th scope="col">MAPE (%)</th><th scope="col">Signed bias</th><th scope="col">R²</th></tr></thead>
