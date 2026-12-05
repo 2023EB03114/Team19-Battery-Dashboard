@@ -176,6 +176,50 @@ function invalidate() {
   el('status').textContent = 'Inputs changed. Calculate to refresh the results.';
   el('min_voltage_v').setCustomValidity('');
 }
+const scenarioKeys = [...Object.keys(labels), ...Object.keys(settings)];
+
+function restoreScenario() {
+  const params = new URL(window.location.href).searchParams;
+  if (!params.has('scenario')) return;
+  const status = el('scenario-load-status');
+  status.hidden = false;
+  const rawValues = scenarioKeys.map(key => params.getAll(key));
+  const complete = params.get('scenario') === '1' && rawValues.every(
+    entries => entries.length === 1 && entries[0].trim() && Number.isFinite(Number(entries[0]))
+  );
+  if (complete) {
+    scenarioKeys.forEach((key, index) => { el(key).value = String(Number(rawValues[index][0])); });
+    if (form.checkValidity() && Number(el('min_voltage_v').value) <= Number(el('avg_voltage_v').value)) {
+      el('preset').value = 'shared';
+      status.textContent = 'Shared scenario loaded. The prediction uses the current dashboard models.';
+      return;
+    }
+  }
+  loadExample(1);
+  status.textContent = 'This scenario link contains incomplete or invalid inputs. The Monitor example was loaded instead.';
+}
+
+async function copyScenario(values) {
+  const url = new URL(window.location.href);
+  url.search = '';
+  url.searchParams.set('scenario', '1');
+  for (const key of scenarioKeys) url.searchParams.set(key, String(values[key]));
+  url.hash = 'predict';
+  const field = el('scenario-share-url');
+  const status = el('scenario-share-status');
+  field.value = url.href;
+  el('scenario-share-panel').hidden = false;
+  status.textContent = '';
+  try {
+    await navigator.clipboard.writeText(url.href);
+    status.textContent = 'Scenario link copied.';
+  } catch {
+    field.focus();
+    field.select();
+    status.textContent = 'Copy the selected link to share the scenario.';
+  }
+}
+
 function getModels() {
   modelsPromise ??= fetch('models.json').then(response => {
     if (!response.ok) throw new Error('Model response failed');
@@ -215,6 +259,8 @@ function showResults([capacity, soh, formula, forest], values) {
         'health_band', 'm4_runtime_min', 'm6_runtime_min', 'lower_runtime_min', 'runtime_margin_min'],
       [['Scenario prediction', ...Object.values(values), capacity, soh, band, formula, forest, lower, margin]]);
   };
+  el('scenario-share-panel').hidden = true;
+  el('scenario-share').onclick = () => copyScenario(values);
   showCoverage(values);
   comparisonCurrent = {...values, capacity, soh, formula, forest, margin};
   renderComparison();
@@ -269,4 +315,5 @@ for (const [id, changes] of Object.entries(walkthrough)) {
 }
 
 loadExample(1);
+restoreScenario();
 form.requestSubmit();
