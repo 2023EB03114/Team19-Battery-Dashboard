@@ -83,6 +83,9 @@ M4 blue circles · M6 orange squares. Values above zero indicate overestimates. 
 <p class="small" id="holdout-error-text"></p>
 </figure>
 <div>
+<label for="holdout-view">Results table</label>
+<select id="holdout-view" disabled><option value="runtime">Runtime</option><option value="capacity">Capacity and state of health</option></select>
+<p id="holdout-capacity-status" role="status" hidden></p>
 <label for="holdout-sort">Sort matching records</label>
 <select id="holdout-sort" disabled>
 <option value="archive">Archive order</option>
@@ -93,8 +96,8 @@ M4 blue circles · M6 orange squares. Values above zero indicate overestimates. 
 <button type="button" id="holdout-next" disabled>Next page</button>
 <span id="holdout-page" role="status"></span></p>
 </div>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Held-out runtime predictions">
-<table><thead><tr><th scope="col">Record ID</th><th scope="col">Battery</th><th scope="col">Recorded (min)</th><th scope="col">M4 (min)</th><th scope="col">M6 (min)</th><th scope="col">M4 error (min)</th><th scope="col">M6 error (min)</th></tr></thead><tbody id="holdout-rows"></tbody></table></div>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Held-out predictions">
+<table><thead><tr id="holdout-runtime-head"><th scope="col">Record ID</th><th scope="col">Battery</th><th scope="col">Recorded (min)</th><th scope="col">M4 (min)</th><th scope="col">M6 (min)</th><th scope="col">M4 error (min)</th><th scope="col">M6 error (min)</th></tr><tr id="holdout-capacity-head" hidden><th scope="col">Record ID</th><th scope="col">Battery</th><th scope="col">Measured capacity (Ah)</th><th scope="col">M5 capacity (Ah)</th><th scope="col">Capacity error (Ah)</th><th scope="col">Reference SOH (%)</th><th scope="col">Derived SOH (%)</th><th scope="col">SOH error (pp)</th></tr></thead><tbody id="holdout-rows"></tbody></table></div>
 </section>
 <section id="capacity" class="panel"><h2>M5 capacity and derived SOH metrics</h2>
 <details open>

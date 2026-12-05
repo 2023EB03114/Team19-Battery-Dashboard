@@ -21,6 +21,38 @@
   const pageStatus = document.getElementById('holdout-page');
   const errorColumns = {m4: 5, m6: 6};
 
+  const view = document.getElementById('holdout-view');
+  const capacityStatus = document.getElementById('holdout-capacity-status');
+  const capacityColumns = ['record_id', 'battery_id', 'measured_capacity_ah', 'predicted_capacity_ah',
+    'capacity_signed_error_ah', 'reference_soh_pct', 'predicted_soh_pct', 'soh_signed_error_pp'];
+  let capacityData;
+
+  function capacityRow([record, batteryId]) {
+    const [actual, predicted, referenceSoh, predictedSoh] = capacityData[dataset.value][record];
+    return [record, batteryId, actual, predicted, predicted - actual,
+      referenceSoh, predictedSoh, predictedSoh - referenceSoh];
+  }
+
+  function renderCapacitySummary() {
+    const showCapacity = view.value === 'capacity';
+    capacityStatus.hidden = !showCapacity;
+    if (!showCapacity) return;
+    if (!visibleRows.length) {
+      capacityStatus.textContent = 'No matching records.';
+      return;
+    }
+    let capacityError = 0;
+    let sohError = 0;
+    for (const row of visibleRows) {
+      const values = capacityRow(row);
+      capacityError += Math.abs(values[4]);
+      sohError += Math.abs(values[7]);
+    }
+    capacityStatus.textContent = 'Filtered MAE: capacity '
+      + (capacityError / visibleRows.length).toFixed(4) + ' Ah, state of health '
+      + (sohError / visibleRows.length).toFixed(3) + ' percentage points. Signed errors are predicted minus reference values.';
+  }
+
   const target = document.getElementById('holdout-target');
   const targetStatus = document.getElementById('holdout-target-status');
   const targetTable = document.getElementById('holdout-target-table');
@@ -48,6 +80,7 @@
     if (battery.value) url.searchParams.set('battery', battery.value);
     if (search.value.trim()) url.searchParams.set('record', search.value.trim());
     url.searchParams.set('target', String(target.valueAsNumber));
+    if (view.value === 'capacity') url.searchParams.set('view', 'capacity');
     if (Object.hasOwn(errorColumns, sort.value)) url.searchParams.set('sort', sort.value);
     url.hash = 'heldout-explorer';
     shareUrl.value = url.href;
@@ -302,14 +335,18 @@
   }
 
   function renderPage() {
+    const showCapacity = view.value === 'capacity';
+    document.getElementById('holdout-runtime-head').hidden = showCapacity;
+    document.getElementById('holdout-capacity-head').hidden = !showCapacity;
     const start = page * pageSize;
     const end = Math.min(start + pageSize, orderedRows.length);
     const fragment = document.createDocumentFragment();
-    for (const row of orderedRows.slice(start, end)) {
+    for (const record of orderedRows.slice(start, end)) {
+      const row = showCapacity ? capacityRow(record) : record;
       const tr = document.createElement('tr');
-      for (const value of row) {
+      for (const [index, value] of row.entries()) {
         const cell = document.createElement('td');
-        cell.textContent = typeof value === 'number' ? value.toFixed(2) : value;
+        cell.textContent = typeof value === 'number' ? value.toFixed(showCapacity && index < 5 ? 4 : 2) : value;
         tr.append(cell);
       }
       fragment.append(tr);
@@ -343,6 +380,7 @@
     renderErrorPlot();
     renderTargetAudit();
     renderBatteryMae();
+    renderCapacitySummary();
     if (!visibleRows.length) {
       status.textContent = 'No records match these filters.';
       return;
@@ -388,6 +426,30 @@
       renderTargetAudit();
     });
     share.addEventListener('click', copyEvidenceLink);
+    view.addEventListener('change', () => {
+      renderPage();
+      renderCapacitySummary();
+      updateShareControl();
+    });
+    fetch('heldout-capacity.json').then(response => {
+      if (!response.ok) throw new Error('Capacity results unavailable');
+      return response.json();
+    }).then(data => {
+      const aligned = Object.entries(datasets).every(([name, rows]) => rows.every(([record]) =>
+        Array.isArray(data[name]?.[record]) && data[name][record].length === 4 && data[name][record].every(Number.isFinite)
+      ));
+      if (!aligned) throw new Error('Capacity results are not aligned');
+      capacityData = data;
+      view.disabled = false;
+      if (new URL(window.location.href).searchParams.get('view') === 'capacity') {
+        view.value = 'capacity';
+        renderPage();
+        renderCapacitySummary();
+      }
+    }).catch(() => {
+      capacityStatus.hidden = false;
+      capacityStatus.textContent = 'Capacity and state-of-health records could not be loaded.';
+    });
     dataset.addEventListener('change', changeDataset);
     battery.addEventListener('change', render);
     search.addEventListener('input', render);
@@ -399,8 +461,11 @@
       render();
     });
     download.addEventListener('click', () => {
-      downloadCapstoneCsv('Team19_' + dataset.value + '_heldout_runtime.csv', ['dataset', ...columns],
-        orderedRows.map(row => [dataset.value, ...row]));
+      const showCapacity = view.value === 'capacity';
+      const suffix = showCapacity ? 'capacity_soh' : 'runtime';
+      downloadCapstoneCsv('Team19_' + dataset.value + '_heldout_' + suffix + '.csv',
+        ['dataset', ...(showCapacity ? capacityColumns : columns)],
+        orderedRows.map(row => [dataset.value, ...(showCapacity ? capacityRow(row) : row)]));
     });
   }).catch(() => {
     status.textContent = 'Held-out results could not be loaded. Reload this page to try again.';
