@@ -128,6 +128,64 @@
     return row;
   }
 
+  function calculateMetrics(pairs) {
+    const count = pairs.length;
+    const mean = pairs.reduce((sum, [actual]) => sum + actual, 0) / count;
+    let absolute = 0;
+    let squared = 0;
+    let relative = 0;
+    let signed = 0;
+    let variance = 0;
+    let zeroReference = false;
+    for (const [actual, predicted] of pairs) {
+      const error = predicted - actual;
+      absolute += Math.abs(error);
+      squared += error ** 2;
+      signed += error;
+      variance += (actual - mean) ** 2;
+      if (actual === 0) zeroReference = true;
+      else relative += Math.abs(error / actual);
+    }
+    const hasVariation = count > 1 && pairs.some(([actual]) => actual !== pairs[0][0]);
+    return [
+      absolute / count, Math.sqrt(squared / count), zeroReference ? null : 100 * relative / count,
+      signed / count, hasVariation ? 1 - squared / variance : null
+    ];
+  }
+
+  function renderFilteredMetrics() {
+    const details = document.getElementById('holdout-filtered-metrics');
+    const rows = document.getElementById('holdout-filtered-metric-rows');
+    details.hidden = !visibleRows.length;
+    if (details.hidden) {
+      rows.replaceChildren();
+      return;
+    }
+
+    const metrics = [
+      ['M4 formula runtime', 'min', visibleRows.map(row => [row[2], row[3]])],
+      ['M6 Random Forest runtime', 'min', visibleRows.map(row => [row[2], row[4]])]
+    ];
+    if (capacityData) {
+      const values = visibleRows.map(row => capacityData[dataset.value][row[0]]);
+      metrics.push(
+        ['M5 capacity', 'Ah', values.map(row => [row[0], row[1]])],
+        ['M5-derived state of health', 'pp', values.map(row => [row[2], row[3]])]
+      );
+    }
+    const digits = {min: 3, Ah: 4, pp: 3};
+    rows.replaceChildren(...metrics.map(([label, unit, pairs]) => {
+      const precision = [digits[unit], digits[unit], 2, digits[unit], 5];
+      const cells = calculateMetrics(pairs).map((value, index) =>
+        value === null || !Number.isFinite(value) ? 'N/A' : value.toFixed(precision[index])
+      );
+      return maeTableRow(label, [unit, ...cells]);
+    }));
+    document.getElementById('holdout-metric-count').textContent = dataset.value + ' · '
+      + visibleRows.length.toLocaleString() + ' matching records'
+      + (capacityData ? '.' : ' · capacity and SOH metrics appear when those records load.');
+  }
+
   function renderBatteryMae() {
     const details = document.getElementById('holdout-battery-mae');
     const weightingRows = document.getElementById('holdout-weighting-rows');
@@ -380,6 +438,7 @@
     renderErrorPlot();
     renderTargetAudit();
     renderBatteryMae();
+    renderFilteredMetrics();
     renderCapacitySummary();
     if (!visibleRows.length) {
       status.textContent = 'No records match these filters.';
@@ -440,6 +499,7 @@
       ));
       if (!aligned) throw new Error('Capacity results are not aligned');
       capacityData = data;
+      renderFilteredMetrics();
       view.disabled = false;
       if (new URL(window.location.href).searchParams.get('view') === 'capacity') {
         view.value = 'capacity';

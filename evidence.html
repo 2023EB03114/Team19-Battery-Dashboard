@@ -41,6 +41,16 @@
 </div>
 <p id="holdout-status" role="status">Loading held-out results…</p>
 <p class="small">Signed error equals predicted minus recorded runtime. The table shows 25 rows per page. Sort by absolute error to find the largest misses in either direction. The CSV includes every matching row at full precision in the selected sort order.</p>
+<details id="holdout-filtered-metrics" hidden>
+<summary>Full metrics for matching records</summary>
+<p id="holdout-metric-count"></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Filtered model evaluation metrics">
+<table><caption>Performance on the selected held-out records</caption>
+<thead><tr><th scope="col">Model and target</th><th scope="col">Unit</th><th scope="col">MAE</th><th scope="col">RMSE</th><th scope="col">MAPE (%)</th><th scope="col">Signed bias</th><th scope="col">R²</th></tr></thead>
+<tbody id="holdout-filtered-metric-rows"></tbody></table>
+</div>
+<p class="small">Bias is predicted minus reference. SOH errors use percentage points. MAPE is unavailable if any reference value is zero. R² is unavailable with fewer than two records or constant reference values. Clear the battery and record filters to compare with thesis Tables 3.6 and 3.7.</p>
+</details>
 <details id="holdout-battery-mae" hidden>
 <summary>Compare runtime error by battery</summary>
 <p>Thesis §3.3.14 compares two ways of averaging absolute error. Record-weighted MAE gives each matching record equal weight. Battery-weighted MAE averages the individual battery MAEs, giving each matching battery equal weight.</p>
