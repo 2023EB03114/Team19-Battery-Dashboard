@@ -168,6 +168,7 @@ function loadExample(i) {
   for (const [key, config] of Object.entries(settings)) el(key).value = config[3];
 }
 function invalidate() {
+  el('prediction-report').hidden = true;
   requestId++;
   el('calculate').disabled = false;
   el('result').hidden = true;
@@ -230,6 +231,22 @@ function getModels() {
   });
   return modelsPromise;
 }
+function fillPrintTable(id, entries) {
+  const rows = entries.map(([label, value]) => {
+    const row = document.createElement('tr');
+    const heading = document.createElement('th');
+    heading.scope = 'row';
+    heading.textContent = label;
+    const cell = document.createElement('td');
+    cell.textContent = value;
+    row.append(heading, cell);
+    return row;
+  });
+  el(id).replaceChildren(...rows);
+}
+
+el('prediction-print').addEventListener('click', () => window.print());
+
 function showResults([capacity, soh, formula, forest], values) {
   const required = values.requirement;
   const band = healthBand(soh);
@@ -264,6 +281,21 @@ function showResults([capacity, soh, formula, forest], values) {
   showCoverage(values);
   comparisonCurrent = {...values, capacity, soh, formula, forest, margin};
   renderComparison();
+  fillPrintTable('print-inputs', [
+    ...Object.entries(labels).map(([key, label]) => [label, values[key]]),
+    ...Object.entries(settings).map(([key, [label]]) => [label, values[key]])
+  ]);
+  fillPrintTable('print-results', [
+    ['Predicted capacity (M5)', el('capacity').textContent],
+    ['Predicted SOH', el('soh').textContent],
+    ['Health band', el('band').textContent],
+    ['Formula runtime (M4)', el('formula').textContent],
+    ['Random Forest runtime (M6)', el('forest').textContent],
+    ['Lower runtime estimate', el('lower').textContent],
+    ['Runtime target', el('verdict').textContent],
+    ['Runtime margin', fixed(margin) + ' min']
+  ]);
+  el('prediction-report').hidden = false;
   el('result').hidden = false;
 }
 form.addEventListener('input', invalidate);
@@ -274,6 +306,7 @@ el('preset').addEventListener('change', event => {
 form.addEventListener('submit', async event => {
   event.preventDefault();
   const id = ++requestId;
+  el('prediction-report').hidden = true;
   const values = Object.fromEntries(Array.from(new FormData(form), ([key,value]) => [key, Number(value)]));
   if (values.min_voltage_v > values.avg_voltage_v) {
     el('min_voltage_v').setCustomValidity('Minimum voltage must be at or below average voltage.');
