@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Explainable Machine Learning Framework for Battery Health Assessment and Dynamic Backup Time Prediction</title>
+  <meta name="description" content="BITS Pilani Team 19 capstone technical report on battery health, capacity-based SOH, Random Forest runtime estimation and explainable machine learning.">
+  <link rel="canonical" href="https://team19-battery-dashboard.vercel.app/publication.html">
+  <meta name="citation_title" content="Explainable Machine Learning Framework for Battery Health Assessment and Dynamic Backup Time Prediction">
+  <meta name="citation_author" content="Purohit, Dhruv">
+  <meta name="citation_author" content="Kadia, Himanshu">
+  <meta name="citation_author" content="Kumar, Nitin">
+  <meta name="citation_publication_date" content="2026/12">
+  <meta name="citation_technical_report_institution" content="Birla Institute of Technology and Science, Pilani">
+  <meta name="citation_pdf_url" content="https://team19-battery-dashboard.vercel.app/documents/Capstone_Project_Thesis.pdf">
+  <meta name="citation_language" content="en">
+  <meta name="citation_keywords" content="Battery State of Health; Battery Capacity Estimation; Dynamic Backup Time Prediction; Random Forest; Explainable Artificial Intelligence; Grouped Holdout Validation">
+  <style>
+    :root { color-scheme: light; --ink:#142b32; --muted:#48616a; --accent:#076657; --paper:#fff; --bg:#eef3f3; --line:#d4e0df; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui, -apple-system, "Segoe UI", sans-serif; line-height:1.65; }
+    header { background:#102d32; color:white; padding:1rem max(1.25rem,calc((100% - 1000px)/2)); }
+    header p { margin:0 0 .65rem; font-weight:650; }
+    nav { display:flex; gap:.55rem 1.35rem; flex-wrap:wrap; }
+    nav a { color:#f1f9f7; text-underline-offset:.28em; }
+    nav a[aria-current] { font-weight:750; }
+    main { max-width:1000px; margin:1.5rem auto 3rem; padding:0 1.2rem; }
+    article { background:var(--paper); padding:clamp(1.25rem,4vw,2.6rem); border:1px solid var(--line); border-radius:1rem; }
+    h1 { font-size:clamp(1.75rem,4vw,2.7rem); line-height:1.2; margin:.45rem 0 .8rem; letter-spacing:-.025em; }
+    h2 { font-size:1.4rem; margin:1.8rem 0 .6rem; }
+    p { margin:.65rem 0; }
+    .type,.affiliation,.date { color:var(--muted); }
+    .authors { font-size:1.12rem; font-weight:650; }
+    .actions { display:flex; flex-wrap:wrap; gap:.8rem; margin:1.2rem 0; }
+    .button { background:var(--accent); color:white; display:inline-block; padding:.65rem 1rem; border-radius:.5rem; text-decoration:none; font-weight:650; }
+    .secondary { background:white; color:var(--accent); border:1px solid var(--accent); }
+    a { color:var(--accent); overflow-wrap:anywhere; }
+    a:focus-visible { outline:3px solid #c28a24; outline-offset:3px; }
+    ul { padding-left:1.4rem; }
+    li { padding:.28rem 0; }
+    .keywords { padding:1rem 0 0; border-top:1px solid var(--line); }
+    footer { max-width:1000px; margin:0 auto 2rem; padding:0 1.2rem; color:var(--muted); font-size:.9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <p>TEAM 19 · BITS PILANI</p>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Dashboard</a>
+      <a href="resources.html">Project resources</a>
+      <a href="publication.html" aria-current="page">Research publication</a>
+    </nav>
+  </header>
+  <main>
+    <article aria-labelledby="paper-title">
+      <p class="type">Capstone technical report · December 2026</p>
+      <h1 id="paper-title">Explainable Machine Learning Framework for Battery Health Assessment and Dynamic Backup Time Prediction</h1>
+      <p class="authors">Dhruv Purohit, Himanshu Kadia, Nitin Kumar</p>
+      <p class="affiliation">Birla Institute of Technology and Science, Pilani (BITS Pilani) · BSc Computer Science, Online Mode · Team Axiom AI (Team 19)</p>
+      <div class="actions">
+        <a class="button" href="documents/Capstone_Project_Thesis.pdf" type="application/pdf">Read full thesis (PDF)</a>
+        <a class="button secondary" href="https://zenodo.org/records/25155184" target="_blank" rel="noopener noreferrer">Zenodo research archive</a>
+      </div>
+      <section aria-labelledby="abstract">
+        <h2 id="abstract">Abstract</h2>
+        <p>Reliable estimation of battery backup time requires consideration of battery degradation, available capacity, electrical load and operating conditions. This capstone presents an explainable machine learning framework integrating battery health assessment, engineering-based runtime estimation, machine learning and interactive decision support.</p>
+        <p>A Random Forest regression model (M5) estimates battery capacity and derives State of Health (SOH) using rated capacity. A separate Random Forest model (M6) predicts backup time, while an engineering formula (M4) provides a transparent baseline using the same estimated capacity. Explainability methods support interpretation of important prediction features and their contributions.</p>
+        <p>The study evaluates 720 controlled synthetic benchmark records and 4,873 laboratory discharge records from 102 NASA, CALCE and TRI battery cells. Battery-group holdout evaluation and out-of-fold health estimation during development supported 2,532 held-out predictions. On the synthetic benchmark, the machine learning model reduced mean absolute runtime error from 8.76 to 1.52 minutes, an improvement of approximately 82.66%. The engineering formula achieved lower absolute runtime error on all three laboratory datasets, although the machine learning model achieved lower percentage error on TRI. Equal weighting of held-out batteries preserved the runtime MAE rankings.</p>
+        <p>The implemented Streamlit application and public Vercel dashboard demonstrate battery health classification, runtime estimation, graphical analysis and maintenance guidance. Four constructed demonstration conditions reproduce the Normal, Monitor, Inspect and Replace categories, including a Monitor case with 82.82% SOH. These demonstrations lack independently measured outcomes.</p>
+        <p>The results establish the feasibility of an academic decision-support prototype. Several laboratory inputs summarize completed discharges, so prospective validation using measurements available at prediction time is required before practical inverter or UPS deployment.</p>
+      </section>
+      <p class="keywords"><strong>Keywords</strong> — Battery State of Health, Battery Capacity Estimation, Dynamic Backup Time Prediction, Random Forest, Explainable Artificial Intelligence, Grouped Holdout Validation.</p>
+      <section aria-labelledby="resources">
+        <h2 id="resources">Research resources</h2>
+        <ul>
+          <li><a href="documents/Capstone_Project_Thesis.pdf">Complete capstone thesis (PDF)</a></li>
+          <li><a href="https://zenodo.org/records/25155184">Revised thesis and research archive on Zenodo</a></li>
+          <li><a href="https://github.com/2023EB03114/Team19-Battery-Health-Capstone">Scientific source code and releases on GitHub</a></li>
+          <li><a href="https://doi.org/10.13140/RG.2.2.34808.69125">Related ResearchGate technical report</a></li>
+          <li><a href="index.html">Interactive battery health and backup-time dashboard</a></li>
+          <li><a href="resources.html">Project documentation, slides and demonstrations</a></li>
+        </ul>
+      </section>
+    </article>
+  </main>
+  <footer>Academic research prototype · BITS Pilani Team 19</footer>
+</body>
+</html>
