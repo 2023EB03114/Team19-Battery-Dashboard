@@ -3,6 +3,25 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Explainable Machine Learning Framework for Battery Health Assessment &amp; Dynamic Backup Time Prediction | Team 19</title><link rel="stylesheet" href="styles.css"><script defer src="examples.js"></script><script defer src="engine.js"></script><script defer src="capstone-csv.js"></script><script defer src="app.js"></script><link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="theme-color" content="#0e292d"><style>
+/* Document links beside the prediction report controls. */
+.results .report-resource {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: .65rem .9rem;
+  margin: .25rem 0;
+  border-radius: 7px;
+  color: #fff;
+  font-weight: 650;
+  text-decoration: none;
+  text-align: center;
+  vertical-align: middle;
+  line-height: 1.4;
+}
+.results .sample-calculation { background: #214e91; }
+.results .tree-calculations { background: #693d85; }
+.results .report-resource:hover { filter: brightness(.9); text-decoration: underline; }
+.results .report-resource:focus-visible { outline: 3px solid #142932; outline-offset: 3px; }
 @media screen { #prediction-report { display: none; } }
 @media print {
   @page { margin: 15mm; }
@@ -68,7 +87,9 @@
 </details>
 <p><button type="button" id="prediction-download">Download this prediction (CSV)</button>
 <button type="button" id="scenario-share">Copy scenario link</button>
-<button type="button" id="prediction-print">Print or save report as PDF</button></p>
+<button type="button" id="prediction-print">Print or save report as PDF</button>
+<a class="report-resource sample-calculation" href="documents/Sample_Calculation.pdf" target="_blank" rel="noopener noreferrer">Sample Calculation (PDF)</a>
+<a class="report-resource tree-calculations" href="documents/M5_250_Tree_Calculations.csv" target="_blank" rel="noopener noreferrer">M5 – 250 Tree Calculations (CSV)</a></p>
 <div id="scenario-share-panel" hidden>
 <label for="scenario-share-url">Scenario link</label>
 <input type="url" id="scenario-share-url" readonly autocomplete="off">
