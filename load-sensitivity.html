@@ -14,6 +14,7 @@
 .coverage-wrap {overflow-x:auto}
 .coverage-wrap table {width:100%}
 .coverage-wrap [data-flagged="true"] td:last-child {color:#8b2d26; font-weight:700}
+.load-reports { margin-block: 1rem; }
 </style>
 <script defer src="examples.js"></script>
 <script defer src="engine.js"></script>
@@ -21,6 +22,14 @@
 <a href="index.html">Battery dashboard</a>
 <h1>Load sensitivity</h1>
 <p>Explore 351 simulated loads for the Monitor example. Power and current scale together from 0.5× to 4×, and the other battery inputs stay fixed.</p>
+<section class="panel load-reports" aria-labelledby="load-reports-title">
+<h2 id="load-reports-title">Load sensitivity reports</h2>
+<p>Review the input-range checks and the method used to estimate runtime ranges.</p>
+<div class="quick">
+<a class="primary" href="documents/Load_Sensitivity_Coverage_Report.pdf" target="_blank" rel="noopener noreferrer">Open Input Coverage Report (PDF)</a>
+<a class="primary" href="documents/Prediction_Ranges_Detailed_Report.pdf" target="_blank" rel="noopener noreferrer">Open Prediction Ranges Report (PDF)</a>
+</div>
+</section>
 <form id="sweep-form">
 <label>Runtime target (min)<input name="target" type="number" min="0.01" step="any" value="45" required></label>
 <label>Formula efficiency<input name="efficiency" type="number" min="0.01" max="1" step="any" value="0.90" required></label>
