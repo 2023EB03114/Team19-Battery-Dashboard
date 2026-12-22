@@ -11,6 +11,9 @@
 .sweep input {width:9rem}
 .sweep canvas {display:block; width:100%; height:360px; background:#fff}
 .sweep figcaption {font-size:.9rem}
+.coverage-wrap {overflow-x:auto}
+.coverage-wrap table {width:100%}
+.coverage-wrap [data-flagged="true"] td:last-child {color:#8b2d26; font-weight:700}
 </style>
 <script defer src="examples.js"></script>
 <script defer src="engine.js"></script>
@@ -27,8 +30,19 @@
 <p id="status" role="status"></p>
 <figure style="margin-inline:0">
 <canvas id="runtime-chart" aria-label="Estimated runtime by load" role="img"></canvas>
-<figcaption>M4 formula (blue), M6 Random Forest (red), runtime target (dashed). Efficiency applies to M4.</figcaption>
+<figcaption>M4 formula (blue), M6 Random Forest (red), runtime target (dashed). The amber strip marks sampled loads with at least one input outside its observed range. Efficiency applies to M4.</figcaption>
 </figure>
+<section id="coverage" aria-labelledby="coverage-title" hidden>
+<h2 id="coverage-title">Model coverage</h2>
+<p id="coverage-summary"></p>
+<p>Ranges come from the 540 CSGB development records. Each input is checked individually. The result does not assess whether the combination occurred in training or quantify prediction error.</p>
+<div class="coverage-wrap">
+<table>
+<thead><tr><th scope="col">Input</th><th scope="col">Development min–max</th><th scope="col">Sweep min–max</th><th scope="col">Flagged scenarios</th></tr></thead>
+<tbody id="coverage-rows"></tbody>
+</table>
+</div>
+</section>
 <div id="bands"></div>
 <p>These predictions describe the simulated scenarios. Battery operating limits require measured evidence.</p>
 </main>
@@ -37,10 +51,109 @@ const form = document.querySelector('#sweep-form');
 const chart = document.querySelector('#runtime-chart');
 const status = document.querySelector('#status');
 const download = document.querySelector('#export');
+const coverageRanges = [
+  {
+    "key": "cycle_count",
+    "label": "Cycle count",
+    "development": [
+      0,
+      1000
+    ]
+  },
+  {
+    "key": "temperature_c",
+    "label": "Temperature (°C)",
+    "development": [
+      15,
+      35
+    ]
+  },
+  {
+    "key": "discharge_current_a",
+    "label": "Discharge current (A)",
+    "development": [
+      0.25,
+      4
+    ]
+  },
+  {
+    "key": "avg_voltage_v",
+    "label": "Average voltage (V)",
+    "development": [
+      3.3900355555555555,
+      3.6892499500000002
+    ]
+  },
+  {
+    "key": "min_voltage_v",
+    "label": "Minimum voltage (V)",
+    "development": [
+      3.141458,
+      3.6776748250000004
+    ]
+  },
+  {
+    "key": "internal_resistance_ohm",
+    "label": "Internal resistance (Ω)",
+    "development": [
+      0.025,
+      0.08575
+    ]
+  },
+  {
+    "key": "load_power_w",
+    "label": "Load power (W)",
+    "development": [
+      0.87363750625,
+      14.434112
+    ]
+  },
+  {
+    "key": "rated_capacity_ah",
+    "label": "Rated capacity (Ah)",
+    "development": [
+      0.74,
+      5
+    ]
+  }
+];
 let modelsPromise;
 let rows = [];
 let target = 45;
 let efficiency = .9;
+
+function checkCoverage(inputs) {
+  return coverageRanges.map(({key, development: [low, high]}) => {
+    const value = inputs[key];
+    return value < low ? 'below' : value > high ? 'above' : 'within';
+  });
+}
+
+function showCoverage() {
+  const flagged = rows.filter(row => row.outsideInputs.length).length;
+  document.querySelector('#coverage-summary').textContent =
+    `${flagged} of ${rows.length} scenarios have at least one input outside its observed range.`;
+  const tableRows = coverageRanges.map(({key, label, development}, index) => {
+    const values = rows.map(row => row.inputs[key]);
+    const below = rows.filter(row => row.coverage[index] === 'below').length;
+    const above = rows.filter(row => row.coverage[index] === 'above').length;
+    const tr = document.createElement('tr');
+    tr.dataset.flagged = String(below + above > 0);
+    const range = bounds => bounds.map(value => Number(value.toPrecision(6))).join(' – ');
+    [
+      label, range(development), range([Math.min(...values), Math.max(...values)]),
+      below + above ? `${below} below, ${above} above` : '0'
+    ].forEach((value, column) => {
+      const cell = document.createElement(column === 0 ? 'th' : 'td');
+      if (column === 0) cell.scope = 'row';
+      cell.textContent = value;
+      tr.append(cell);
+    });
+    return tr;
+  });
+  document.querySelector('#coverage-rows').replaceChildren(...tableRows);
+  document.querySelector('#coverage').hidden = false;
+}
 
 function draw() {
   if (!rows.length) return;
@@ -72,6 +185,16 @@ function draw() {
     ctx.fillText(load.toFixed(1), x(load)-8, bottom+17);
   }
   ctx.fillText('Runtime (min)', left, 13);
+  ctx.fillStyle = '#ad650e';
+  const spacing = (right-left)/(rows.length-1);
+  for (const row of rows) {
+    if (row.outsideInputs.length) {
+      const start = Math.max(left, x(row.power)-spacing/2);
+      const end = Math.min(right, x(row.power)+spacing/2);
+      ctx.fillRect(start, bottom+1, end-start, 4);
+    }
+  }
+  ctx.fillStyle = '#17262b';
   ctx.fillText('Load power (W)', (left+right)/2-40, height-6);
   line(rows.map(r => [x(r.power),y(r.m4)]), '#235893');
   line(rows.map(r => [x(r.power),y(r.m6)]), '#9d3a2d');
@@ -124,12 +247,16 @@ form.addEventListener('submit', async event => {
       const multiplier = (index+50)/100;
       const power = base.load_power_w*multiplier;
       const current = base.discharge_current_a*multiplier;
-      const [capacity, soh, m4, m6] = predict({...base, load_power_w:power, discharge_current_a:current}, models, efficiency);
+      const inputs = {...base, load_power_w:power, discharge_current_a:current};
+      const [capacity, soh, m4, m6] = predict(inputs, models, efficiency);
+      const coverage = checkCoverage(inputs);
+      const outsideInputs = coverageRanges.filter((_, i) => coverage[i] !== 'within').map(range => range.key);
       if (![capacity, soh, m4, m6].every(Number.isFinite)) throw new Error('Invalid model result');
-      return {multiplier, power, current, capacity, soh, m4, m6};
+      return {multiplier, power, current, capacity, soh, m4, m6, inputs, coverage, outsideInputs};
     });
     draw();
     showBands();
+    showCoverage();
     const original = rows[50];
     status.textContent = `351 scenarios. At the original ${original.power.toFixed(2)} W load, M4 estimates ${original.m4.toFixed(2)} min and M6 estimates ${original.m6.toFixed(2)} min.`;
     download.disabled = false;
@@ -138,14 +265,20 @@ form.addEventListener('submit', async event => {
     rows = [];
     chart.getContext('2d').clearRect(0, 0, chart.width, chart.height);
     document.querySelector('#bands').replaceChildren();
+    document.querySelector('#coverage').hidden = true;
     status.textContent = 'Calculation failed. Check that examples.js, engine.js and models.json are available alongside this page.';
   } finally {
     button.disabled = false;
   }
 });
 download.addEventListener('click', () => {
-  const csv = ['load_multiplier,load_w,current_a,capacity_ah,soh_pct,m4_min,m6_min,target_min,efficiency',
-    ...rows.map(r => [...Object.values(r), target, efficiency].join(','))].join('\n');
+  const headers = ['load_multiplier','load_w','current_a','capacity_ah','soh_pct','m4_min',
+    'm6_min','target_min','efficiency', ...coverageRanges.map(({key}) => 'coverage_'+key),
+    'outside_count','outside_inputs'];
+  const csv = [headers.join(','), ...rows.map(r => [
+    r.multiplier,r.power,r.current,r.capacity,r.soh,r.m4,r.m6,target,efficiency,
+    ...r.coverage,r.outsideInputs.length,r.outsideInputs.join('|')
+  ].join(','))].join('\n');
   const url = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
   const link = document.createElement('a');
   link.href = url;
