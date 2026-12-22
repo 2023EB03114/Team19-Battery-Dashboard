@@ -3,16 +3,30 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="theme-color" content="#0e292d">
+<style>
+.electrical-overview { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:16px; align-items:start; }
+.electrical-overview > .panel { min-width:0; margin:0; }
+.electrical-overview figure { margin-inline:0; }
+.electrical-overview svg { display:block; width:100%; height:auto; }
+.electrical-overview .panel a.electrical-action { display:inline-block; padding:.65em 1em; border-radius:8px; background:#174d49; color:white; font-weight:650; }
+.electrical-topics { margin-block:24px; }
+.electrical-index ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:.55rem 1.5rem; margin:0; padding-inline-start:1.25rem; }
+.electrical-topic { margin-block:16px; scroll-margin-top:1rem; }
+.electrical-topic:target { outline:2px solid #174d49; }
+.electrical-topic .formula { overflow-wrap:anywhere; }
+@media (max-width:760px) { .electrical-overview { grid-template-columns:1fr; } }
+</style>
 </head><body>
 <a class="skip" href="#main">Skip to content</a><header class="site-header">
 <div class="wrap">
 <div class="header-title"><img src="bits-pilani.webp" alt="BITS Pilani emblem" width="44" height="44"><p>Explainable Machine Learning Framework for Battery Health Assessment and Dynamic Backup Time Prediction</p></div>
-<nav class="header-nav" aria-label="Main navigation"><a class="nav-dashboard" href="index.html">Dashboard</a><a class="nav-electrical" href="electrical.html" aria-current="page">Electrical theory</a><a class="nav-models" href="models.html">Models &amp; validation</a><a class="nav-graphs" href="graphs.html">Graphs</a><a class="nav-evidence" href="evidence.html">Evidence</a><a class="nav-resources" href="resources.html">Project resources</a><a class="nav-contact" href="contact.html">Contact Me</a></nav>
+<nav class="header-nav" aria-label="Main navigation"><a class="nav-dashboard" href="index.html" target="_blank" rel="noopener noreferrer">Dashboard</a><a class="nav-electrical" href="electrical.html" aria-current="page" target="_blank" rel="noopener noreferrer">Electrical theory</a><a class="nav-models" href="models.html" target="_blank" rel="noopener noreferrer">Models &amp; validation</a><a class="nav-graphs" href="graphs.html" target="_blank" rel="noopener noreferrer">Graphs</a><a class="nav-evidence" href="evidence.html" target="_blank" rel="noopener noreferrer">Evidence</a><a class="nav-resources" href="resources.html" target="_blank" rel="noopener noreferrer">Project resources</a><a class="nav-contact" href="contact.html" target="_blank" rel="noopener noreferrer">Contact Me</a></nav>
 <p class="header-credit"><strong>TEAM 19 · BITS PILANI</strong> · Himanshu Kadia (2023EB03114)</p>
 </div>
 </header>
 <main class="wrap" id="main"><section class="intro"><h1>Electrical theory</h1><p>Understand what the input fields measure, how voltage behaves under load, and how the formula estimates backup time.</p></section>
-<section class="panel"><h2>Battery equivalent circuit</h2>
+<div class="electrical-overview">
+<section class="panel circuit-panel"><h2>Battery equivalent circuit</h2>
 <figure><svg class="diagram" viewBox="0 0 520 235" role="img" aria-labelledby="ckt-title ckt-desc">
 <title id="ckt-title">Simple battery equivalent circuit under load</title><desc id="ckt-desc">An ideal source and an internal resistor connect in series with an external load. Discharge current flows clockwise. Terminal voltage is measured across the external load.</desc>
 <rect x="23" y="54" width="319" height="155" rx="12" fill="#eaf3ef" stroke="#a9c3ba" stroke-dasharray="5 4"/>
@@ -27,63 +41,67 @@
 <section class="panel" id="hardware-model">
 <h2>Hardware model report</h2>
 <p>See how Team 19 proposes to measure battery voltage, discharge current and surface temperature with an ESP32 test bench. The report includes the wiring diagram, component specifications and laptop logging procedure. A worked example shows how to compare predicted backup time with the measured time to cutoff.</p>
-<p><a href="documents/Team19_Detailed_Hardware_Report.pdf" style="display:inline-block;padding:.65em 1em;border-radius:.45em;background:#174d49;color:white;font-weight:600">View hardware model report (PDF, 18 pages) target="_blank" rel="noopener noreferrer"</a></p>
+<p><a href="documents/Team19_Detailed_Hardware_Report.pdf" class="electrical-action" target="_blank" rel="noopener noreferrer">View hardware model report (PDF, 18 pages)</a></p>
 </section>
-<section class="panel" id="technical-notes">
+</div>
+<section class="electrical-topics" id="technical-notes">
 <h2>Electrical terms and equations</h2>
-<p>Expand a topic to see its definition, units, and how the dashboard uses it.</p>
+<p>Choose a topic to open it in a new tab.</p>
+<nav class="panel electrical-index" aria-label="Electrical topics"><ul>
+<li><a href="electrical.html#voltage" target="_blank" rel="noopener noreferrer">Voltage and voltage sag</a></li>
+<li><a href="electrical.html#current" target="_blank" rel="noopener noreferrer">Discharge current and C-rate</a></li>
+<li><a href="electrical.html#resistance" target="_blank" rel="noopener noreferrer">Internal resistance</a></li>
+<li><a href="electrical.html#energy" target="_blank" rel="noopener noreferrer">Load power and energy</a></li>
+<li><a href="electrical.html#health" target="_blank" rel="noopener noreferrer">State of charge and health</a></li>
+<li><a href="electrical.html#backup-time" target="_blank" rel="noopener noreferrer">M4 backup-time equation</a></li>
+<li><a href="electrical.html#arrangements" target="_blank" rel="noopener noreferrer">Series and parallel arrangements</a></li>
+</ul></nav>
 
-<details open id="voltage">
-<summary>Voltage, open-circuit voltage and voltage sag</summary>
-<div>
+<section class="panel electrical-topic" id="voltage" aria-labelledby="voltage-heading">
+<h3 id="voltage-heading">Voltage, open-circuit voltage and voltage sag</h3>
 <p><strong>Voltage (V)</strong> is electrical potential difference. One volt is one joule per coulomb. <strong>Terminal voltage</strong> is the voltage across the battery terminals under the stated operating conditions. <strong>Open-circuit voltage (OCV)</strong> is the terminal voltage when no external current is drawn. For SOC estimation, a rested reading is more informative than one taken immediately after the load is removed.</p>
 <p class="formula">V<sub>terminal</sub> ≈ OCV − I × R<sub>internal</sub></p>
 <p>This simplified discharge model treats the cell as a voltage source in series with a resistance. The equation uses positive discharge current. The dashboard accepts <strong>average terminal voltage</strong> over the observation window and <strong>minimum terminal voltage</strong> from that window. It uses the average voltage as the representative voltage in M4.</p>
 <p class="formula">Dashboard voltage-sag feature (V) = max(0, average voltage − minimum voltage)</p>
 <p>This feature summarises the difference between two readings from the observation window. It differs from the voltage change measured immediately after a load step. For a 3.8395 V average and a hypothetical 3.6000 V minimum, the feature is 0.2395 V.</p>
-</div></details>
+</section>
 
-<details id="current">
-<summary>Discharge current, C-rate and cycle count</summary>
-<div>
+<section class="panel electrical-topic" id="current" aria-labelledby="current-heading">
+<h3 id="current-heading">Discharge current, C-rate and cycle count</h3>
 <p><strong>Current (A)</strong> measures how fast charge flows. One ampere is one coulomb per second. The form uses the positive magnitude of current drawn from the battery during discharge.</p>
 <p class="formula">C-rate ≈ discharge current (A) ÷ rated capacity (Ah)</p>
 <p>C-rate expresses current relative to rated capacity. For a 2 Ah cell, a 1 A draw is 0.5 C and a 2 A draw is 1 C. In the ideal constant-current case, 0.5 C corresponds to a two-hour discharge of the rated charge. Actual runtime depends on usable capacity, the load and the discharge cutoff.</p>
 <p><strong>Cycle count</strong> represents prior use. Follow the source dataset’s counting convention. An equivalent full cycle can be defined by cumulative discharge throughput equal to the reference capacity. For example, two discharges each using half that capacity add to one equivalent full cycle under that convention.</p>
-</div></details>
+</section>
 
-<details id="resistance">
-<summary>Internal resistance, resistive voltage drop and heating</summary>
-<div>
+<section class="panel electrical-topic" id="resistance" aria-labelledby="resistance-heading">
+<h3 id="resistance-heading">Internal resistance, resistive voltage drop and heating</h3>
 <p><strong>Internal resistance (Ω)</strong> is an effective measure of the battery’s opposition to current. It varies with the cell, temperature, state of charge and measurement method. The dashboard takes an entered resistance and computes an estimated voltage-drop feature.</p>
 <p class="formula">Resistive voltage drop (V) = I × R<sub>internal</sub><br>Resistive heating power (W) ≈ I² × R<sub>internal</sub></p>
 <p>With a hypothetical current of 0.60 A and a resistance of 0.10 Ω, the drop is 0.06 V and the resistive heating estimate is 0.036 W. The heating equation describes the resistance in the simplified circuit. The dashboard does not use it to predict cell temperature.</p>
-</div></details>
+</section>
 
-<details id="energy">
-<summary>Load power, charge capacity and delivered energy</summary>
-<div>
+<section class="panel electrical-topic" id="energy" aria-labelledby="energy-heading">
+<h3 id="energy-heading">Load power, charge capacity and delivered energy</h3>
 <p><strong>Load power (W)</strong> is energy used per second. For DC electrical quantities measured at the same point and instant, power equals voltage times current. If voltage and current vary together, average their products over time to find average power.</p>
 <p class="formula">P (W) = V (V) × I (A)</p>
 <p><strong>Charge capacity (Ah)</strong> measures the charge a battery can deliver under a stated discharge test. At constant current, it is current multiplied by elapsed hours. Rated capacity is the specified reference under particular test conditions. M5 estimates usable capacity from the model inputs.</p>
 <p class="formula">Q (Ah) = I (A) × t (h) for constant current<br>E (Wh) ≈ Q (Ah) × representative voltage (V)</p>
 <p>With variable current, add up current × interval length for charge and voltage × current × interval length for energy, using hours for the intervals. For a representative 3.8 V and a usable capacity of 1.5 Ah, the approximate energy is 5.7 Wh before any allowance for losses.</p>
-</div></details>
+</section>
 
-<details id="health">
-<summary>State of charge, state of health and temperature</summary>
-<div>
+<section class="panel electrical-topic" id="health" aria-labelledby="health-heading">
+<h3 id="health-heading">State of charge, state of health and temperature</h3>
 <p><strong>State of charge (SOC)</strong> estimates how much charge is left relative to the battery’s available full-charge capacity. Charging changes SOC. <strong>State of health (SOH)</strong> on this dashboard is a capacity-based comparison with rated capacity.</p>
 <p class="formula">Predicted SOH (%) = (predicted usable capacity ÷ rated capacity) × 100</p>
 <p>In the Monitor example, 1.6564 Ah ÷ 2.0000 Ah × 100 gives <strong>82.82%</strong>. A battery can be fully charged and still have reduced SOH because its available full-charge capacity can be below the original rating.</p>
 <p><strong>Temperature (°C)</strong> can affect voltage, resistance and available capacity. The browser model uses the supplied temperature and also derives a deviation from 25 °C. For example, both 15 °C and 35 °C give a deviation of 10 °C. This feature encodes distance from the chosen reference.</p>
 <p class="formula">Temperature deviation feature (°C) = |temperature − 25 °C|</p>
 <p><a href="https://www.ti.com/lit/an/sluaar3/sluaar3.pdf" target="_blank" rel="noopener noreferrer">Texas Instruments battery gauging reference (PDF)</a></p>
-</div></details>
+</section>
 
-<details open id="backup-time">
-<summary>M4 backup-time equation and the Monitor example</summary>
-<div>
+<section class="panel electrical-topic" id="backup-time" aria-labelledby="backup-time-heading">
+<h3 id="backup-time-heading">M4 backup-time equation and the Monitor example</h3>
 <p class="formula">Backup time (min) = [predicted capacity (Ah) × representative voltage (V) × efficiency ÷ load power (W)] × 60</p>
 <p>Multiply capacity by voltage to estimate battery energy in Wh. Multiply by the assumed efficiency, a unitless fraction, to estimate usable energy on the load side. Divide by load watts to obtain hours, then multiply by 60 to convert to minutes. If the load is specified on the battery side and no downstream loss is being modelled, applying a second conversion loss would double-count it.</p>
 <ol>
@@ -92,17 +110,16 @@
 <li><strong>Backup time.</strong> Divide by 2.2941 W and multiply by 60 to get <strong>149.70 min</strong> with calculation precision retained. The separate M6 Random Forest estimates <strong>142.48 min</strong> for the same example.</li>
 </ol>
 <p>With capacity, voltage and efficiency fixed, doubling load power halves the M4 estimate. In a measured discharge, usable capacity and voltage can also change with load. The calculation assumes a representative voltage, a steady or representative load, and a single efficiency. Actual duration depends on the discharge cutoff and operating conditions.</p>
-</div></details>
+</section>
 
-<details id="arrangements">
-<summary>Series and parallel battery arrangements</summary>
-<div>
+<section class="panel electrical-topic" id="arrangements" aria-labelledby="arrangements-heading">
+<h3 id="arrangements-heading">Series and parallel battery arrangements</h3>
 <div class="diagram-pair">
 <figure><img src="series.svg" alt="Two identical cells connected in series"><figcaption>Series. The same current flows through all cells.</figcaption></figure>
 <figure><img src="parallel.svg" alt="Two identical cells connected in parallel"><figcaption>Parallel. Cell terminals share a common voltage.</figcaption></figure>
 </div>
 <p class="formula">Identical cells in series: V<sub>pack</sub> ≈ N × V<sub>cell</sub>, Q<sub>pack</sub> ≈ Q<sub>cell</sub><br>Identical cells in parallel: V<sub>pack</sub> ≈ V<sub>cell</sub>, Q<sub>pack</sub> ≈ N × Q<sub>cell</sub></p>
 <p>For two ideal identical 3.7 V, 2 Ah cells, the nominal result is 7.4 V and 2 Ah in series, or 3.7 V and 4 Ah in parallel. Each arrangement gives roughly 14.8 Wh of nominal energy. Real packs depend on cell matching, voltage limits and protection. These diagrams explain electrical behaviour. The cell-level benchmark does not establish accuracy for battery packs or home inverters.</p>
-</div></details>
+</section>
 </section>
 </main><footer class="wrap">Team 19 · BITS Pilani · Battery Health Capstone</footer></body></html>

@@ -5,23 +5,58 @@
 <meta name="theme-color" content="#0e292d">
 <script defer src="capstone-csv.js"></script>
 <script defer src="heldout-explorer.js"></script>
+<style>
+.evidence-index { margin-bottom:16px; }
+.evidence-index-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 28px; }
+.evidence-index-grid h3 { margin-block:0 .4rem; }
+.evidence-index-grid ul { margin:0; padding-inline-start:1.25rem; }
+.evidence-index-grid li + li { margin-top:.4rem; }
+#main section[id] { scroll-margin-top:1rem; }
+#main section[id]:target { outline:2px solid #174d49; }
+@media (max-width:640px) { .evidence-index-grid { grid-template-columns:1fr; } }
+</style>
 </head><body><a class="skip" href="#main">Skip to content</a><header class="site-header">
 <div class="wrap">
 <div class="header-title"><img src="bits-pilani.webp" alt="BITS Pilani emblem" width="44" height="44"><p>Explainable Machine Learning Framework for Battery Health Assessment and Dynamic Backup Time Prediction</p></div>
-<nav class="header-nav" aria-label="Main navigation"><a class="nav-dashboard" href="index.html">Dashboard</a><a class="nav-electrical" href="electrical.html">Electrical theory</a><a class="nav-models" href="models.html">Models &amp; validation</a><a class="nav-graphs" href="graphs.html">Graphs</a><a class="nav-evidence" href="evidence.html" aria-current="page">Evidence</a><a class="nav-resources" href="resources.html">Project resources</a><a class="nav-contact" href="contact.html">Contact Me</a></nav>
+<nav class="header-nav" aria-label="Main navigation"><a class="nav-dashboard" href="index.html" target="_blank" rel="noopener noreferrer">Dashboard</a><a class="nav-electrical" href="electrical.html" target="_blank" rel="noopener noreferrer">Electrical theory</a><a class="nav-models" href="models.html" target="_blank" rel="noopener noreferrer">Models &amp; validation</a><a class="nav-graphs" href="graphs.html" target="_blank" rel="noopener noreferrer">Graphs</a><a class="nav-evidence" href="evidence.html" aria-current="page" target="_blank" rel="noopener noreferrer">Evidence</a><a class="nav-resources" href="resources.html" target="_blank" rel="noopener noreferrer">Project resources</a><a class="nav-contact" href="contact.html" target="_blank" rel="noopener noreferrer">Contact Me</a></nav>
 <p class="header-credit"><strong>TEAM 19 · BITS PILANI</strong> · Himanshu Kadia (2023EB03114)</p>
 </div>
 </header>
-<main class="wrap" id="main"><section class="intro"><h1>Evidence</h1><p>Evaluation results are from the Phase 3 Revision 2 archive (thesis Tables 3.6–3.10). Candidate results are from the supplied P3 model export (Supplement S07).</p><nav class="quick" aria-label="Evidence sections"><a href="#validation-splits">Dataset coverage and split integrity</a><a href="#capacity">M5 capacity and derived SOH metrics</a><a href="#runtime">Models versus runtime performance metrics</a><a href="#tri">TRI rate-level analysis</a><a href="#explain">Explainability</a><a href="#persistence">Persistence and computational performance</a><a href="#m9-advisory">M9 advisory label validation</a><a href="#candidates">Candidate predictions from the supplied P3 models</a></nav></section>
+<main class="wrap" id="main"><section class="intro"><h1>Evidence</h1><p>Evaluation results are from the Phase 3 Revision 2 archive (thesis Tables 3.6–3.10). Candidate results are from the supplied P3 model export (Supplement S07).</p></section>
+<nav class="panel evidence-index" aria-labelledby="evidence-index-title">
+<h2 id="evidence-index-title">Explore the evidence</h2>
+<div class="evidence-index-grid">
+<div>
+<h3>Datasets and comparisons</h3>
+<ul>
+<li><a href="evidence.html#validation-splits" target="_blank" rel="noopener noreferrer">Dataset coverage and split integrity</a></li>
+<li><a href="evidence.html#heldout-explorer" target="_blank" rel="noopener noreferrer">Held-out results explorer</a></li>
+<li><a href="evidence.html#runtime-target-audit" target="_blank" rel="noopener noreferrer">Runtime target check</a></li>
+<li><a href="evidence.html#candidates" target="_blank" rel="noopener noreferrer">Candidate predictions</a></li>
+</ul>
+</div>
+<div>
+<h3>Model evaluation</h3>
+<ul>
+<li><a href="evidence.html#capacity" target="_blank" rel="noopener noreferrer">M5 capacity and derived SOH metrics</a></li>
+<li><a href="evidence.html#runtime" target="_blank" rel="noopener noreferrer">M4 and M6 runtime metrics</a></li>
+<li><a href="evidence.html#tri" target="_blank" rel="noopener noreferrer">TRI rate-level analysis</a></li>
+<li><a href="evidence.html#explain" target="_blank" rel="noopener noreferrer">Explainability</a></li>
+<li><a href="evidence.html#persistence" target="_blank" rel="noopener noreferrer">Persistence and computational performance</a></li>
+<li><a href="evidence.html#m9-advisory" target="_blank" rel="noopener noreferrer">M9 advisory label validation</a></li>
+</ul>
+</div>
+</div>
+</nav>
 <section id="validation-splits" class="panel" aria-labelledby="validation-splits-title">
 <h2 id="validation-splits-title">Dataset coverage and split integrity</h2>
-<p>The Phase 3 archive records 5,593 rows across four datasets. Within each dataset, whole battery groups were assigned to development or holdout. Expand a dataset below to check its held-out IDs and row counts against the <a href="#heldout-explorer">held-out results explorer</a>.</p>
+<p>The Phase 3 archive records 5,593 rows across four datasets. Within each dataset, whole battery groups were assigned to development or holdout. Expand a dataset below to check its held-out IDs and row counts against the <a href="evidence.html#heldout-explorer" target="_blank" rel="noopener noreferrer">held-out results explorer</a>.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Dataset split integrity">
 <table><caption>Phase 3 Revision 2 split counts</caption><thead><tr>
 <th scope="col">Dataset</th><th scope="col">Evidence type</th><th scope="col">Development rows</th><th scope="col">Holdout rows</th><th scope="col">Development groups</th><th scope="col">Holdout groups</th><th scope="col">Overlapping groups</th>
 </tr></thead><tbody><tr><th scope="row">CSGB</th><td>Controlled synthetic</td><td>540</td><td>180</td><td>9</td><td>3</td><td>0</td></tr><tr><th scope="row">NASA</th><td>Laboratory</td><td>298</td><td>281</td><td>2</td><td>2</td><td>0</td></tr><tr><th scope="row">CALCE</th><td>Laboratory</td><td>1,665</td><td>1,879</td><td>2</td><td>2</td><td>0</td></tr><tr><th scope="row">TRI</th><td>Laboratory</td><td>558</td><td>192</td><td>70</td><td>24</td><td>0</td></tr></tbody></table></div>
 <details><summary>CSGB held-out battery IDs (3)</summary><ul><li><code>NASA2_B04</code> · 60 records</li><li><code>NMC5_B04</code> · 60 records</li><li><code>OXF074_B04</code> · 60 records</li></ul></details><details><summary>NASA held-out battery IDs (2)</summary><ul><li><code>B0007</code> · 149 records</li><li><code>B0018</code> · 132 records</li></ul></details><details><summary>CALCE held-out battery IDs (2)</summary><ul><li><code>CS2_37</code> · 914 records</li><li><code>CS2_38</code> · 965 records</li></ul></details><details><summary>TRI held-out battery IDs (24)</summary><ul><li><code>00005D</code> · 8 records</li><li><code>000064</code> · 8 records</li><li><code>000068</code> · 8 records</li><li><code>00008B</code> · 8 records</li><li><code>0000E9</code> · 8 records</li><li><code>0000EC</code> · 8 records</li><li><code>0000EE</code> · 8 records</li><li><code>0000EF</code> · 8 records</li><li><code>0000FF</code> · 8 records</li><li><code>000105</code> · 8 records</li><li><code>000107</code> · 8 records</li><li><code>00011D</code> · 8 records</li><li><code>000121</code> · 8 records</li><li><code>00016C</code> · 8 records</li><li><code>000175</code> · 8 records</li><li><code>000177</code> · 8 records</li><li><code>00019C</code> · 8 records</li><li><code>00019E</code> · 8 records</li><li><code>0001C3</code> · 8 records</li><li><code>0001C8</code> · 8 records</li><li><code>0001CC</code> · 8 records</li><li><code>000204</code> · 8 records</li><li><code>00021D</code> · 8 records</li><li><code>00022C</code> · 8 records</li></ul></details>
-<p class="small">Zero overlap checks separation by battery group. See <a href="models.html#model-use">what the evidence supports</a> for limits on using completed-discharge inputs to forecast future runtime.</p>
+<p class="small">Zero overlap checks separation by battery group. See <a href="models.html#model-use" target="_blank" rel="noopener noreferrer">what the evidence supports</a> for limits on using completed-discharge inputs to forecast future runtime.</p>
 </section>
 <section id="heldout-explorer" class="panel" aria-labelledby="holdout-title">
 <h2 id="holdout-title">Held-out results explorer</h2>

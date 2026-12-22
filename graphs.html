@@ -3,16 +3,39 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="theme-color" content="#0e292d">
+<style>
+.graph-links-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 28px; }
+.graph-links-grid h3 { margin-block:0 .4rem; }
+.graph-links-grid ul { margin:0; padding-inline-start:1.25rem; }
+.graph-links-grid li + li { margin-top:.4rem; }
+.graph-panel { min-width:0; margin-block:16px; scroll-margin-top:1rem; }
+.graph-panel:target { outline:2px solid #174d49; }
+@media (max-width:640px) { .graph-links-grid { grid-template-columns:1fr; } }
+</style>
 </head><body>
 <a class="skip" href="#main">Skip to content</a><header class="site-header">
 <div class="wrap">
 <div class="header-title"><img src="bits-pilani.webp" alt="BITS Pilani emblem" width="44" height="44"><p>Explainable Machine Learning Framework for Battery Health Assessment and Dynamic Backup Time Prediction</p></div>
-<nav class="header-nav" aria-label="Main navigation"><a class="nav-dashboard" href="index.html">Dashboard</a><a class="nav-electrical" href="electrical.html">Electrical theory</a><a class="nav-models" href="models.html">Models &amp; validation</a><a class="nav-graphs" href="graphs.html" aria-current="page">Graphs</a><a class="nav-evidence" href="evidence.html">Evidence</a><a class="nav-resources" href="resources.html">Project resources</a><a class="nav-contact" href="contact.html">Contact Me</a></nav>
+<nav class="header-nav" aria-label="Main navigation"><a class="nav-dashboard" href="index.html" target="_blank" rel="noopener noreferrer">Dashboard</a><a class="nav-electrical" href="electrical.html" target="_blank" rel="noopener noreferrer">Electrical theory</a><a class="nav-models" href="models.html" target="_blank" rel="noopener noreferrer">Models &amp; validation</a><a class="nav-graphs" href="graphs.html" aria-current="page" target="_blank" rel="noopener noreferrer">Graphs</a><a class="nav-evidence" href="evidence.html" target="_blank" rel="noopener noreferrer">Evidence</a><a class="nav-resources" href="resources.html" target="_blank" rel="noopener noreferrer">Project resources</a><a class="nav-contact" href="contact.html" target="_blank" rel="noopener noreferrer">Contact Me</a></nav>
 <p class="header-credit"><strong>TEAM 19 · BITS PILANI</strong> · Himanshu Kadia (2023EB03114)</p>
 </div>
 </header>
-<main class="wrap" id="main"><section class="intro"><h1>Battery graphs</h1><p>Compare the four saved examples and explore what the runtime formula predicts as load changes.</p><p><a href="evidence.html#heldout-explorer"target="_blank" rel="noopener noreferrer">Compare predicted and recorded runtimes on held-out records</a></p></section>
-<section class="panel"><h2>Predicted health by example</h2><p>Bars use the established health colours. The scale extends to 130% so the raw output for the New battery example remains visible.</p><div class="chart" id="health-chart"></div></section>
-<section class="panel"><h2>Formula and Random Forest runtime</h2><p>Verified examples at 0.90 efficiency and a 45-minute requirement. The two bars show predicted minutes.</p><div class="legend"><span class="key formula-key">M4 formula</span><span class="key forest-key">M6 Random Forest</span></div><div class="chart" id="runtime-chart"></div></section>
-<section class="panel"><h2>Monitor example under changing load</h2><p>The M4 curve holds capacity, average voltage and efficiency fixed at the saved Monitor values. This sweep illustrates formula sensitivity.</p><div id="curve"></div><label for="load-slider">Explore load (W)</label><input type="range" id="load-slider" min="1" max="8" step=".01" value="2.29"><p><output id="load-result" for="load-slider" aria-live="polite"></output></p><p class="small">The curve is a formula calculation. It does not show measured discharge or rerun the Random Forest.</p></section>
+<main class="wrap" id="main"><section class="intro"><h1>Battery graphs</h1><p>Compare the four saved examples and explore what the runtime formula predicts as load changes.</p></section>
+<nav class="panel graph-links" aria-label="Graph topics and related tools">
+<h2>Explore battery results</h2>
+<div class="graph-links-grid">
+<div><h3>Charts on this page</h3><ul>
+<li><a href="graphs.html#predicted-health" target="_blank" rel="noopener noreferrer">Predicted health by example</a></li>
+<li><a href="graphs.html#runtime-comparison" target="_blank" rel="noopener noreferrer">Formula and Random Forest runtime</a></li>
+<li><a href="graphs.html#monitor-load" target="_blank" rel="noopener noreferrer">Monitor example under changing load</a></li>
+</ul></div>
+<div><h3>Related tools</h3><ul>
+<li><a href="evidence.html#heldout-explorer" target="_blank" rel="noopener noreferrer">Compare predicted and recorded runtimes on held-out records</a></li>
+<li><a href="load-sensitivity.html" target="_blank" rel="noopener noreferrer">Open Load Sensitivity</a></li>
+</ul></div>
+</div>
+</nav>
+<section class="panel graph-panel" id="predicted-health" aria-labelledby="predicted-health-title"><h2 id="predicted-health-title">Predicted health by example</h2><p>Bars use the established health colours. The scale extends to 130% so the raw output for the New battery example remains visible.</p><div class="chart" id="health-chart"></div></section>
+<section class="panel graph-panel" id="runtime-comparison" aria-labelledby="runtime-comparison-title"><h2 id="runtime-comparison-title">Formula and Random Forest runtime</h2><p>Verified examples at 0.90 efficiency and a 45-minute requirement. The two bars show predicted minutes.</p><div class="legend"><span class="key formula-key">M4 formula</span><span class="key forest-key">M6 Random Forest</span></div><div class="chart" id="runtime-chart"></div></section>
+<section class="panel graph-panel" id="monitor-load" aria-labelledby="monitor-load-title"><h2 id="monitor-load-title">Monitor example under changing load</h2><p>The M4 curve holds capacity, average voltage and efficiency fixed at the saved Monitor values. This sweep illustrates formula sensitivity.</p><div id="curve"></div><label for="load-slider">Explore load (W)</label><input type="range" id="load-slider" min="1" max="8" step=".01" value="2.29"><p><output id="load-result" for="load-slider" aria-live="polite"></output></p><p class="small">The curve is a formula calculation. It does not show measured discharge or rerun the Random Forest.</p></section>
 </main><footer class="wrap">Team 19 · BITS Pilani · Battery Health Capstone</footer></body></html>
