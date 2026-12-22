@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Load Sensitivity | Team 19 Battery Dashboard</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.sweep {max-width: 960px; margin: 2rem auto; padding: 0 1rem}
+.sweep form {display:flex; flex-wrap:wrap; gap:1rem; align-items:end}
+.sweep label {display:grid; gap:.25rem}
+.sweep input {width:9rem}
+.sweep canvas {display:block; width:100%; height:360px; background:#fff}
+.sweep figcaption {font-size:.9rem}
+</style>
+<script defer src="examples.js"></script>
+<script defer src="engine.js"></script>
+<main class="sweep">
+<a href="index.html">Battery dashboard</a>
+<h1>Load sensitivity</h1>
+<p>Explore 351 simulated loads for the Monitor example. Power and current scale together from 0.5× to 4×, and the other battery inputs stay fixed.</p>
+<form id="sweep-form">
+<label>Runtime target (min)<input name="target" type="number" min="0.01" step="any" value="45" required></label>
+<label>Formula efficiency<input name="efficiency" type="number" min="0.01" max="1" step="any" value="0.90" required></label>
+<button type="submit">Run load sweep</button>
+<button type="button" id="export" disabled>Download CSV</button>
+</form>
+<p id="status" role="status"></p>
+<figure style="margin-inline:0">
+<canvas id="runtime-chart" aria-label="Estimated runtime by load" role="img"></canvas>
+<figcaption>M4 formula (blue), M6 Random Forest (red), runtime target (dashed). Efficiency applies to M4.</figcaption>
+</figure>
+<div id="bands"></div>
+<p>These predictions describe the simulated scenarios. Battery operating limits require measured evidence.</p>
+</main>
+<script>
+const form = document.querySelector('#sweep-form');
+const chart = document.querySelector('#runtime-chart');
+const status = document.querySelector('#status');
+const download = document.querySelector('#export');
+let modelsPromise;
+let rows = [];
+let target = 45;
+let efficiency = .9;
+
+function draw() {
+  if (!rows.length) return;
+  const width = chart.clientWidth, height = chart.clientHeight;
+  const ratio = window.devicePixelRatio || 1;
+  chart.width = width * ratio;
+  chart.height = height * ratio;
+  const ctx = chart.getContext('2d');
+  ctx.scale(ratio, ratio);
+  ctx.font = '12px system-ui';
+  const left = 56, top = 20, right = width - 15, bottom = height - 45;
+  const minimum = rows[0].power, maximum = rows.at(-1).power;
+  const highest = Math.max(target, ...rows.flatMap(row => [row.m4, row.m6]));
+  const x = value => left + (right-left) * (value-minimum)/(maximum-minimum);
+  const y = value => bottom - (bottom-top) * (value/highest);
+  function line(points, color, dashed = false) {
+    ctx.strokeStyle = color;
+    ctx.setLineDash(dashed ? [6, 4] : []);
+    ctx.beginPath();
+    points.forEach(([px, py], i) => i ? ctx.lineTo(px, py) : ctx.moveTo(px, py));
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#17262b';
+  for (let i = 0; i <= 5; i++) {
+    const value = highest * (i/5);
+    line([[left,y(value)],[right,y(value)]], '#d7dfe1');
+    ctx.fillText(value.toPrecision(3), 4, y(value)+4);
+    const load = minimum+(maximum-minimum)*i/5;
+    ctx.fillText(load.toFixed(1), x(load)-8, bottom+17);
+  }
+  ctx.fillText('Runtime (min)', left, 13);
+  ctx.fillText('Load power (W)', (left+right)/2-40, height-6);
+  line(rows.map(r => [x(r.power),y(r.m4)]), '#235893');
+  line(rows.map(r => [x(r.power),y(r.m6)]), '#9d3a2d');
+  line([[left,y(target)],[right,y(target)]], '#202020', true);
+}
+
+function showBands() {
+  const groups = [];
+  for (const row of rows) {
+    const result = row.m4 >= target
+      ? (row.m6 >= target ? 'Both meet' : 'M4 only')
+      : (row.m6 >= target ? 'M6 only' : 'Neither meets');
+    const last = groups.at(-1);
+    if (last?.result === result) last.end = row.power;
+    else groups.push({ start: row.power, end: row.power, result });
+  }
+  const section = document.querySelector('#bands');
+  section.replaceChildren();
+  const heading = document.createElement('h2');
+  heading.textContent = 'Sampled load ranges';
+  const list = document.createElement('ul');
+  for (const {start, end, result} of groups) {
+    const item = document.createElement('li');
+    item.textContent = start === end
+      ? `${start.toFixed(2)} W — ${result}`
+      : `${start.toFixed(2)}–${end.toFixed(2)} W — ${result}`;
+    list.append(item);
+  }
+  section.append(heading, list);
+}
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = form.querySelector('[type=submit]');
+  button.disabled = true;
+  download.disabled = true;
+  status.textContent = 'Calculating…';
+  try {
+    target = form.elements.target.valueAsNumber;
+    efficiency = form.elements.efficiency.valueAsNumber;
+    modelsPromise ??= fetch('models.json').then(response => {
+      if (!response.ok) throw new Error('Model file unavailable');
+      return response.json();
+    });
+    const models = await modelsPromise;
+    const sample = data[0].find(row => /^Monitor Candidate/i.test(row.battery_label));
+    const base = Object.fromEntries(Object.entries(sample)
+      .filter(([key]) => key !== 'battery_label').map(([key, value]) => [key, Number(value)]));
+    rows = Array.from({length:351}, (_, index) => {
+      const multiplier = (index+50)/100;
+      const power = base.load_power_w*multiplier;
+      const current = base.discharge_current_a*multiplier;
+      const [capacity, soh, m4, m6] = predict({...base, load_power_w:power, discharge_current_a:current}, models, efficiency);
+      if (![capacity, soh, m4, m6].every(Number.isFinite)) throw new Error('Invalid model result');
+      return {multiplier, power, current, capacity, soh, m4, m6};
+    });
+    draw();
+    showBands();
+    const original = rows[50];
+    status.textContent = `351 scenarios. At the original ${original.power.toFixed(2)} W load, M4 estimates ${original.m4.toFixed(2)} min and M6 estimates ${original.m6.toFixed(2)} min.`;
+    download.disabled = false;
+  } catch {
+    modelsPromise = undefined;
+    rows = [];
+    chart.getContext('2d').clearRect(0, 0, chart.width, chart.height);
+    document.querySelector('#bands').replaceChildren();
+    status.textContent = 'Calculation failed. Check that examples.js, engine.js and models.json are available alongside this page.';
+  } finally {
+    button.disabled = false;
+  }
+});
+download.addEventListener('click', () => {
+  const csv = ['load_multiplier,load_w,current_a,capacity_ah,soh_pct,m4_min,m6_min,target_min,efficiency',
+    ...rows.map(r => [...Object.values(r), target, efficiency].join(','))].join('\n');
+  const url = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'team19-load-sweep.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+window.addEventListener('resize', draw);
+</script>
+</html>
