@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lead-acid validation | Team 19 Battery Dashboard</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+main{max-width:960px;margin:2rem auto;padding:0 1rem} form{display:grid;gap:.8rem;justify-items:start} .scroll{overflow:auto} table{width:100%} canvas{width:100%;height:360px;background:#fff} code{overflow-wrap:anywhere} .note{border-left:4px solid #946020;padding:.65rem 1rem;background:#fff7e8;color:#47320e}
+</style></head>
+<body><main>
+<nav aria-label="Dashboard pages"><a href="index.html">Battery dashboard</a> · <a href="load-sensitivity.html">Load sensitivity</a></nav>
+<h1>Lead-acid validation</h1>
+<p>Compare measured discharge time with the M4-form formula on documented constant-power runs. This page accepts one row per discharge and processes it in your browser.</p>
+<p class="note">The CSGB lithium-ion M6 model has no lead-acid validation here. A separate lead-acid model and independent battery-level test data are needed for an M6 comparison.</p>
+<details open><summary>Prepare your discharge summary CSV</summary>
+<p>Use a comma-separated file with the header below. Use decimal points, positive numeric values and unquoted fields without embedded commas. Use unique <code>run_id</code> values. <code>battery_id</code> identifies the entire bank or independently tested battery.</p>
+<p><code>run_id,battery_id,load_basis,load_w,cutoff_v,cutoff_reached,measured_runtime_min,capacity_ah,voltage_v,efficiency</code></p>
+<p>Use <code>battery_dc</code> or <code>inverter_ac</code> for load basis. Document a constant load, cutoff rule, and start time in the source log. Use <code>yes</code> only when the documented cutoff was observed. Supply capacity and representative voltage available before discharge. Use efficiency 1 for battery-side DC power and a pre-specified efficiency for inverter-side AC power. Analyze each load basis separately.</p>
+<button type="button" id="template">Download CSV header</button>
+</details>
+<form id="form"><label>Discharge summary CSV <input type="file" accept=".csv,text/csv" required></label><button type="submit">Evaluate M4</button></form>
+<p id="status" role="status">Upload a discharge summary to begin.</p>
+<section id="results" hidden>
+<h2>M4 runtime comparison</h2>
+<p id="metrics"></p>
+<canvas id="chart" role="img" aria-label="Observed versus formula runtime. The dashed line marks equal runtimes."></canvas>
+<div class="scroll"><table><thead><tr><th scope="col">Run</th><th scope="col">Battery</th><th scope="col">Load (W)</th><th scope="col">Cutoff (V)</th><th scope="col">Observed (min)</th><th scope="col">Formula (min)</th><th scope="col">Error (min)</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<p><a href="https://doi.org/10.5281/zenodo.17252822">Public OPzS data source</a></p>
+</main>
+<script>
+const header = 'run_id,battery_id,load_basis,load_w,cutoff_v,cutoff_reached,measured_runtime_min,capacity_ah,voltage_v,efficiency';
+const fields = header.split(',');
+const numeric = ['load_w','cutoff_v','measured_runtime_min','capacity_ah','voltage_v','efficiency'];
+const status = document.querySelector('#status');
+let records = [];
+
+function evaluate(text) {
+  const [first,...lines] = text.replace(/^\uFEFF/,'').trim().split(/\r?\n/).filter(line=>line.trim());
+  if (first?.split(',').map(v=>v.trim()).join(',') !== header) throw Error('CSV header does not match the template.');
+  const ids = new Set();
+  const accepted = [];
+  let excluded = 0;
+  for (const [index,line] of lines.entries()) {
+    const values = line.split(',').map(v=>v.trim());
+    const invalid = reason => Error(`Data row ${index+1}: ${reason}`);
+    if (values.length !== fields.length) throw invalid('Expected 10 fields.');
+    const row = Object.fromEntries(fields.map((key,i)=>[key,values[i]]));
+    if (!row.run_id || ids.has(row.run_id) || !row.battery_id) throw invalid('Use a unique run ID and a battery ID.');
+    ids.add(row.run_id);
+    if (row.cutoff_reached === 'no') {excluded++; continue;}
+    if (row.cutoff_reached !== 'yes') throw invalid('Use yes or no for cutoff_reached.');
+    if (!['battery_dc','inverter_ac'].includes(row.load_basis)) throw invalid('Invalid load basis.');
+    for (const key of numeric) {
+      row[key] = Number(row[key]);
+      if (!Number.isFinite(row[key]) || row[key] <= 0) throw invalid(`Invalid ${key}.`);
+    }
+    if (row.efficiency > 1 || (row.load_basis === 'battery_dc' && row.efficiency !== 1)) throw invalid('Invalid efficiency for the selected load basis.');
+    row.predicted = 60 * row.capacity_ah * row.voltage_v * row.efficiency / row.load_w;
+    if (!Number.isFinite(row.predicted)) throw invalid('Formula result is too large.');
+    row.error = row.predicted - row.measured_runtime_min;
+    accepted.push(row);
+  }
+  if (!accepted.length) throw Error('There are no eligible discharges with an observed cutoff.');
+  if (new Set(accepted.map(row=>row.load_basis)).size !== 1) throw Error('Analyze battery DC and inverter AC in separate files.');
+  return {accepted,excluded};
+}
+
+function draw() {
+  if (!records.length) return;
+  const canvas = document.querySelector('#chart');
+  const width=canvas.clientWidth, height=canvas.clientHeight, ratio=window.devicePixelRatio||1;
+  canvas.width=width*ratio; canvas.height=height*ratio;
+  const ctx=canvas.getContext('2d');
+  ctx.scale(ratio,ratio); ctx.font='12px system-ui';
+  const left=58, top=23, right=width-20, bottom=height-42;
+  const max=records.reduce((value,row)=>Math.max(value,row.predicted,row.measured_runtime_min),0);
+  const x=v=>left+(right-left)*(v/max), y=v=>bottom-(bottom-top)*(v/max);
+  ctx.strokeStyle='#75828c';ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(left,bottom);ctx.lineTo(right,top);ctx.stroke();
+  ctx.fillStyle='#263238';
+  ctx.fillText('Formula runtime (min)',left,14);
+  ctx.fillText('Observed runtime (min)',left,height-8);
+  for(let i=0;i<=4;i++){
+    const value=max*(i/4);
+    ctx.fillText(value.toPrecision(3),x(value)-8,bottom+16);
+    ctx.fillText(value.toPrecision(3),4,y(value)+4);
+  }
+  ctx.fillStyle='#176d72';
+  for(const row of records){
+    ctx.beginPath();ctx.arc(x(row.measured_runtime_min),y(row.predicted),4,0,2*Math.PI);ctx.fill();
+  }
+}
+
+document.querySelector('#template').onclick=()=>{
+  const url=URL.createObjectURL(new Blob([header+'\n'],{type:'text/csv'}));
+  const a=document.createElement('a');a.href=url;a.download='lead_acid_discharge_template.csv';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+
+document.querySelector('#form').onsubmit=async event=>{
+  event.preventDefault();
+  const form=event.currentTarget;
+  const result=document.querySelector('#results');
+  const button=form.querySelector('button');
+  button.disabled=true;result.hidden=true;records=[];
+  try {
+    const {accepted,excluded}=evaluate(await form.querySelector('input').files[0].text());
+    records=accepted;
+    status.textContent=`${records.length} evaluated; ${excluded} excluded because cutoff was not observed.`;
+    const n=records.length, mean=fn=>records.reduce((sum,row)=>sum+fn(row),0)/n;
+    const batteries=new Set(records.map(row=>row.battery_id)).size;
+    document.querySelector('#metrics').textContent=
+      `${batteries} battery/bank ID(s), ${records[0].load_basis}. MAE ${mean(r=>Math.abs(r.error)).toFixed(2)} min; RMSE ${Math.sqrt(mean(r=>r.error**2)).toFixed(2)} min; signed bias ${mean(r=>r.error).toFixed(2)} min (prediction minus observation).`;
+    document.querySelector('#rows').replaceChildren(...records.map(row=>{
+      const tr=document.createElement('tr');
+      for(const value of [row.run_id,row.battery_id,row.load_w,row.cutoff_v,row.measured_runtime_min,row.predicted.toFixed(2),row.error.toFixed(2)]){
+        const td=document.createElement('td');td.textContent=value;tr.append(td);
+      }
+      return tr;
+    }));
+    result.hidden=false; draw();
+  } catch(error){status.textContent=error.message;}
+  finally{button.disabled=false;}
+};
+window.addEventListener('resize',draw);
+</script></body></html>
